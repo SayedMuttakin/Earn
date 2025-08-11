@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EarnWalk - Pending Approval</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+  <script src="firebase-config.js"></script>
+  <style>
+    .login-btn {
+      display: inline-block;
+      text-decoration: none;
+      background: linear-gradient(135deg, #3498db, #2980b9);
+      color: white;
+      padding: 15px 30px;
+      border-radius: 25px;
+      font-weight: 600;
+      font-size: 16px;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+      border: none;
+      cursor: pointer;
+    }
+
+    .login-btn:hover {
+      background: linear-gradient(135deg, #2980b9, #1f5f8b);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+      color: white;
+      text-decoration: none;
+    }
+
+    .login-btn:active {
+      transform: translateY(0);
+    }
+
+    .login-btn i {
+      margin-right: 8px;
+    }
+
+    .button-container {
+      text-align: center;
+      margin-top: 30px;
+      padding-top: 20px;
+      border-top: 1px solid #e0e0e0;
+    }
+
+    .contact-info {
+      margin-top: 30px;
+      font-size: 14px;
+      color: #555;
+      text-align: center;
+    }
+
+    .contact-info a {
+      color: #25D366;
+      text-decoration: none;
+      font-weight: 600;
+      padding: 8px 15px;
+      background: rgba(37, 211, 102, 0.1);
+      border-radius: 20px;
+      transition: all 0.3s ease;
+    }
+
+    .contact-info a:hover {
+      background: rgba(37, 211, 102, 0.2);
+      transform: scale(1.05);
+    }
+
+    .contact-info a i {
+      margin-right: 5px;
+    }
+  </style>
+</head>
+<body>
+  <script>
+    firebase.auth().onAuthStateChanged(function(user) {
+      if (!user) {
+        // If user is not logged in, redirect to login page
+        window.location.href = 'login.html';
+      } else {
+        // Listen for status changes in real-time
+        const userRef = firebase.database().ref('users/' + user.uid);
+        userRef.on('value', function(snapshot) {
+          const data = snapshot.val();
+          if (data && data.status === 'active') {
+            // Redirect to login page if status becomes active
+            alert('Your account has been approved! Please log in to continue.');
+            firebase.auth().signOut().then(() => {
+              window.location.href = 'login.html';
+            });
+          } else if (data && data.status === 'rejected') {
+            // Optionally, handle rejected status (e.g., show a message)
+            document.querySelector('.pending-message').innerHTML = '<strong>Your registration request has been rejected.</strong> Please contact the admin for more information.';
+          }
+        });
+      }
+    });
+  </script>
+  <div class="container" id="pendingContainer">
+    <div class="pending-container">
+      <h2 class="pending-title">⏳ Pending Request</h2>
+      <div class="pending-message">
+        <strong>Please wait while the admin reviews your registration request.</strong> Your request will be approved within 24 hours. If you face any issues, please contact the admin via WhatsApp using the number below.
+      </div>
+      
+      <div class="contact-info">
+        <p style="margin-bottom: 15px;">Need Help? Contact Admin:</p>
+        <a href="https://wa.me/1234567890" target="_blank">
+          <i class="fab fa-whatsapp"></i>
+          WhatsApp Admin
+        </a>
+      </div>
+      
+      <div class="button-container" style="display: none;">
+        <a href="login.html" class="login-btn">
+          <i class="fas fa-sign-in-alt"></i>
+          Go to Login
+        </a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

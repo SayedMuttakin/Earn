@@ -1,0 +1,26 @@
+/* Welcome Text Enhancement */
+.welcome-text {
+    font-size: 20px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.5px !important;
+    text-shadow: 0 3px 6px rgba(0, 0, 0, 0.4) !important;
+}
+
+/* Mobile responsive font sizes */
+@media (max-width: 520px) {
+    .welcome-text {
+        font-size: 17px !important;
+    }
+}
+
+@media (max-width: 480px) {
+    .welcome-text {
+        font-size: 16px !important;
+    }
+}
+
+@media (max-width: 350px) {
+    .welcome-text {
+        font-size: 14px !important;
+    }
+}

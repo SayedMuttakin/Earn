@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Op.io - অনলাইন ইনকামের নির্ভরযোগ্য প্ল্যাটফর্ম</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght @300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght @300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+  <script src="firebase-config.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Noto Sans Bengali', 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #ff2fbf, #8e2de2);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    /* Navbar */
+    .navbar {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      padding: 15px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand img {
+      height: 50px;
+      width: 50px;
+      border-radius: 50%;
+      
+    }
+
+    .brand-name {
+      font-weight: 700;
+      font-size: 22px;
+      color: #333;
+      background: linear-gradient(135deg, #ff2fbf, #8e2de2);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .nav-buttons {
+      display: flex;
+      gap: 12px;
+    }
+
+    .nav-btn {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 25px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      font-size: 14px;
+    }
+
+    .login-btn {
+      background: linear-gradient(135deg, #3498db, #2980b9);
+      color: white;
+      box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+    }
+
+    .login-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+    }
+
+    .signup-btn {
+      background: linear-gradient(135deg, #ff2fbf, #8e2de2);
+      color: white;
+      box-shadow: 0 4px 15px rgba(255, 47, 191, 0.3);
+    }
+
+    .signup-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(255, 47, 191, 0.4);
+    }
+
+    /* Welcome Section */
+    .welcome-section {
+      text-align: center;
+      padding: 60px 20px;
+      color: white;
+    }
+
+    .welcome-title {
+      font-size: 48px;
+      font-weight: 700;
+      margin-bottom: 20px;
+      text-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+      animation: fadeInUp 1s ease;
+    }
+
+    .welcome-subtitle {
+      font-size: 20px;
+      margin-bottom: 30px;
+      opacity: 0.9;
+      animation: fadeInUp 1s ease 0.2s both;
+    }
+
+    .marquee-container {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border-radius: 50px;
+      padding: 15px;
+      margin: 30px auto;
+      max-width: 800px;
+      overflow: hidden;
+      animation: fadeInUp 1s ease 0.4s both;
+    }
+
+    .marquee-text {
+      animation: scroll 20s linear infinite;
+      white-space: nowrap;
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    @keyframes scroll {
+      0% { transform: translateX(100%); }
+      100% { transform: translateX(-100%); }
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Stats Section */
+    .stats-section {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      padding: 60px 20px;
+      margin: 40px 20px;
+      border-radius: 20px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 30px;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    .stat-card {
+      text-align: center;
+      padding: 30px 20px;
+      background: linear-gradient(135deg, #f8f9fa, #ffffff);
+      border-radius: 15px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+      transition: all 0.3s ease;
+      border: 1px solid #e9ecef;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+    }
+
+    .stat-number {
+      font-size: 42px;
+      font-weight: 700;
+      color: #ff2fbf;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .stat-label {
+      font-size: 16px;
+      color: #666;
+      font-weight: 600;
+    }
+
+    /* Services Section */
+    .services-section {
+      padding: 60px 20px;
+      color: white;
+    }
+
+    .section-title {
+      text-align: center;
+      font-size: 36px;
+      font-weight: 700;
+      margin-bottom: 50px;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 25px;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    .service-card {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      padding: 30px 20px;
+      border-radius: 15px;
+      text-align: center;
+      transition: all 0.3s ease;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .service-card:hover {
+      transform: translateY(-5px);
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .service-icon {
+      font-size: 48px;
+      margin-bottom: 20px;
+      display: block;
+    }
+
+    .service-title {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 15px;
+    }
+
+    .service-desc {
+      font-size: 14px;
+      opacity: 0.9;
+    }
+
+    /* Contact Section */
+    .contact-section {
+      padding: 60px 20px;
+      color: white;
+    }
+
+    .contact-container {
+      max-width: 400px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      padding: 40px 30px;
+      border-radius: 20px;
+      text-align: center;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .contact-title {
+      font-size: 24px;
+      font-weight: 600;
+      margin-bottom: 30px;
+    }
+
+    .contact-number {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 15px 20px;
+      border-radius: 10px;
+      margin: 10px 0;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .contact-number:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: scale(1.02);
+    }
+
+    .warning-box {
+      background: rgba(255, 193, 7, 0.2);
+      border: 2px solid #ffc107;
+      padding: 20px;
+      border-radius: 15px;
+      margin-top: 30px;
+      font-size: 14px;
+      color: #ffc107;
+      font-weight: 600;
+    }
+
+    /* Benefits Section */
+    .benefits-section {
+      padding: 60px 20px;
+      color: white;
+    }
+
+    .benefits-container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .benefits-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 25px;
+      margin-bottom: 50px;
+    }
+
+    .benefit-card {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      padding: 30px 25px;
+      border-radius: 15px;
+      text-align: center;
+      transition: all 0.3s ease;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .benefit-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+      transition: left 0.5s ease;
+    }
+
+    .benefit-card:hover::before {
+      left: 100%;
+    }
+
+    .benefit-card:hover {
+      transform: translateY(-10px);
+      background: rgba(255, 255, 255, 0.15);
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+    }
+
+    .benefit-icon {
+      width: 70px;
+      height: 70px;
+      background: linear-gradient(135deg, #ff2fbf, #8e2de2);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+      font-size: 28px;
+      color: white;
+      box-shadow: 0 8px 25px rgba(255, 47, 191, 0.3);
+    }
+
+    .benefit-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 15px;
+      color: #fff;
+    }
+
+    .benefit-desc {
+      font-size: 14px;
+      line-height: 1.6;
+      opacity: 0.9;
+      color: #fff;
+    }
+
+    .motivation-section {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+      gap: 25px;
+      margin-top: 40px;
+    }
+
+    .motivation-card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      padding: 30px;
+      border-radius: 15px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .motivation-title {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 15px;
+      color: #333;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .motivation-title i {
+      color: #ff2fbf;
+      font-size: 24px;
+    }
+
+    .motivation-text {
+      font-size: 16px;
+      line-height: 1.6;
+      color: #555;
+      font-weight: 500;
+    }
+
+    /* Referral Section */
+    .referral-section {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      padding: 60px 20px;
+      margin: 40px 20px;
+      border-radius: 20px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+    }
+
+    .referral-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 20px;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .referral-card {
+      background: linear-gradient(135deg, #333, #555);
+      color: white;
+      padding: 25px 15px;
+      border-radius: 15px;
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+
+    .referral-card:hover {
+      transform: scale(1.05);
+    }
+
+    .generation-title {
+      font-size: 14px;
+      margin-bottom: 15px;
+      opacity: 0.8;
+    }
+
+    .generation-amount {
+      font-size: 24px;
+      font-weight: 700;
+      color: #ffc107;
+    }
+
+    /* Footer */
+    .footer {
+      background: #000;
+      color: white;
+      text-align: center;
+      padding: 30px 20px;
+      margin-top: 40px;
+    }
+
+    .footer-brand {
+      color: #ff2fbf;
+      font-weight: 700;
+    }
+
+    /* Help Button */
+    .help-button {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background: linear-gradient(135deg, #ff4757, #ff3742);
+      color: white;
+      padding: 15px 20px;
+      border-radius: 50px;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 8px 25px rgba(255, 71, 87, 0.4);
+      z-index: 1000;
+      transition: all 0.3s ease;
+      animation: pulse 2s infinite;
+    }
+
+    .help-button:hover {
+      transform: scale(1.1);
+      box-shadow: 0 12px 35px rgba(255, 71, 87, 0.6);
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 768px) {
+      .welcome-title {
+        font-size: 32px;
+      }
+
+      .welcome-subtitle {
+        font-size: 16px;
+      }
+
+      /* Mobile Navbar - Keep everything in one line */
+      .navbar {
+        padding: 12px 15px;
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      /* Hide brand name on mobile, keep only logo */
+      .brand-name {
+        display: none;
+      }
+
+      .brand img {
+        height: 40px;
+        width: 40px;
+      }
+
+      /* Keep nav buttons in one line */
+      .nav-buttons {
+        display: flex;
+        flex-direction: row;
+        gap: 6px;
+      }
+
+      .nav-btn {
+        padding: 8px 12px;
+        font-size: 11px;
+        border-radius: 20px;
+      }
+
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+      }
+
+      .services-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .benefits-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .referral-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .motivation-section {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 480px) {
+      /* Extra small mobile optimization */
+      .navbar {
+        padding: 10px 12px;
+      }
+
+      .brand img {
+        height: 35px;
+        width: 35px;
+      }
+
+      .nav-buttons {
+        gap: 4px;
+      }
+
+      .nav-btn {
+        padding: 6px 10px;
+        font-size: 10px;
+        border-radius: 18px;
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .referral-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .help-button {
+        bottom: 20px;
+        right: 20px;
+        padding: 12px 16px;
+      }
+    }
+
+    @media (max-width: 360px) {
+      /* Very small screens */
+      .navbar {
+        padding: 8px 10px;
+      }
+
+      .brand img {
+        height: 32px;
+        width: 32px;
+      }
+
+      .nav-buttons {
+        gap: 3px;
+      }
+
+      .nav-btn {
+        padding: 5px 8px;
+        font-size: 9px;
+        border-radius: 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="brand">
+      <img src="images/images/logo.png" alt="Op.io">
+      <div class="brand-name">Op.io</div>
+    </div>
+    <div class="nav-buttons">
+      <a href="login.html" class="nav-btn login-btn">
+        <i class="fas fa-sign-in-alt"></i> Login
+      </a>
+      <a href="register.html" class="nav-btn signup-btn">
+        <i class="fas fa-user-plus"></i> Sign Up
+      </a>
+    </div>
+  </nav>
+
+  <!-- Welcome Section -->
+  <section class="welcome-section">
+    <h1 class="welcome-title">Op.io</h1>
+    <p class="welcome-subtitle">অনলাইন ইনকামের নির্ভরযোগ্য প্ল্যাটফর্ম</p>
+    
+    <div class="marquee-container">
+      <div class="marquee-text">
+         স্বাগতম! Op.io এ আপনাকে স্বাগতম! অনলাইন ইনকামের একটি নির্ভরযোগ্য প্ল্যাটফর্ম 
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats Section -->
+  <section class="stats-section">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-number" data-target="38770">0</span>
+        <div class="stat-label">Total Members</div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-number" data-target="35493">0</span>
+        <div class="stat-label">Working Members</div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-number" data-target="15">0</span>
+        <div class="stat-label">Trainer & Admin</div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-number" data-target="795000">0</span>
+        <div class="stat-label">Total Withdraw</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Services Section -->
+  <section class="services-section">
+    <h2 class="section-title">আমাদের সাইটের কাজসমূহ</h2>
+    <div class="services-grid">
+      <div class="service-card">
+        <i class="fab fa-tiktok service-icon"></i>
+        <h3 class="service-title">TikTok Work</h3>
+        <p class="service-desc">Like & Follow TikTok</p>
+      </div>
+      <div class="service-card">
+        <i class="fab fa-facebook service-icon"></i>
+        <h3 class="service-title">Facebook Work</h3>
+        <p class="service-desc">Facebook related tasks</p>
+      </div>
+      <div class="service-card">
+        <i class="fas fa-envelope service-icon"></i>
+        <h3 class="service-title">Gmail Work</h3>
+        <p class="service-desc">Email related work</p>
+      </div>
+      <div class="service-card">
+        <i class="fas fa-keyboard service-icon"></i>
+        <h3 class="service-title">Typing</h3>
+        <p class="service-desc">Data entry & typing</p>
+      </div>
+      <div class="service-card">
+        <i class="fas fa-play service-icon"></i>
+        <h3 class="service-title">Watch Video</h3>
+        <p class="service-desc">Video watching tasks</p>
+      </div>
+      <div class="service-card">
+        <i class="fas fa-share service-icon"></i>
+        <h3 class="service-title">Referral Work</h3>
+        <p class="service-desc">Refer friends & earn</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact Section (Official Numbers) -->
+  <section class="contact-section">
+    <div class="contact-container">
+      <h2 class="contact-title">অফিশিয়াল নাম্বার</h2>
+      
+      <div class="contact-number" onclick="copyToClipboard('01893304246', this)">
+        <i class="fas fa-mobile-alt"></i> বিকাশ: 018XXXXX246
+        <span class="copied" style="display: none; color: #4CAF50; margin-left: 10px;">✓ কপি হয়েছে</span>
+      </div>
+      
+      <div class="contact-number" onclick="copyToClipboard('01893304246', this)">
+        <i class="fas fa-mobile-alt"></i> নগদ: 018XXXXX246
+        <span class="copied" style="display: none; color: #4CAF50; margin-left: 10px;">✓ কপি হয়েছে</span>
+      </div>
+      
+      <div class="contact-number" onclick="copyToClipboard('018933042461', this)">
+        <i class="fas fa-mobile-alt"></i> রকেট: 018XXXXX246-1
+        <span class="copied" style="display: none; color: #4CAF50; margin-left: 10px;">✓ কপি হয়েছে</span>
+      </div>
+
+      <div class="warning-box">
+        <i class="fas fa-exclamation-triangle"></i>
+        আমাদের অফিসিয়াল নাম্বার ছাড়া অন্য নাম্বারে লেনদেন করে প্রতারিত হলে সেটার দায়ভার আমরা নিব না।
+      </div>
+    </div>
+  </section>
+
+  <!-- Benefits Section -->
+  <section class="benefits-section">
+    <h2 class="section-title">আমাদের এখানে কাজ করলেই যে সকল সুবিধা পাবেন</h2>
+    <div class="benefits-container">
+      <div class="benefits-grid">
+        <div class="benefit-card">
+          <div class="benefit-icon">
+            <i class="fas fa-shield-alt"></i>
+          </div>
+          <h3 class="benefit-title">১০০% নির্ভ   যোগ্য</h3>
+          <p class="benefit-desc">আমাদের সাইট ১  ০% রিয়েল এবং ভেরিফাইড সাইট।</p>
+        </div>
+
+        <div class="benefit-card">
+          <div class="benefit-icon">
+            <i class="fas fa-money-bill-wave"></i>
+          </div>
+          <h3 class="benefit-title">সহজ উত্তোলন</h3>
+          <p class="benefit-desc">১০০ টাকা ইনকাম করলেই উত্তোলন করতে পারবেন নগদ, বিকাশ, রকেট দিয়ে।</p>
+        </div>
+
+        <div class="benefit-card">
+          <div class="benefit-icon">
+            <i class="fas fa-calendar-day"></i>
+          </div>
+          <h3 class="benefit-title">প্রতিদিন পেমেন্ট</h3>
+          <p class="benefit-desc">প্রতিদিনই পেমেন্ট আমাদের প্রতিদিন দিয়ে থাকি।</p>
+        </div>
+
+        <div class="benefit-card">
+          <div class="benefit-icon">
+            <i class="fas fa-home"></i>
+          </div>
+          <h3 class="benefit-title">ঘরে বসে কাজ</h3>
+          <p class="benefit-desc">আপনি বাসায় বসে থেকে যে কোন সময় কাজ করতে পারবেন।</p>
+        </div>
+
+        <div class="benefit-card">
+          <div class="benefit-icon">
+            <i class="fas fa-tasks"></i>
+          </div>
+          <h3 class="benefit-title">বিভিন্ন ধরনের কাজ</h3>
+          <p class="benefit-desc">সবগুলো কাজ করতে পারবেন অথবা যেকোনো একটা কাজ করতে পারবেন।</p>
+        </div>
+
+        <div class="benefit-card">
+          <div class="benefit-icon">
+            <i class="fas fa-life-ring"></i>
+          </div>
+          <h3 class="benefit-title">লাইফটাইম সাপোর্ট</h3>
+          <p class="benefit-desc">ফি দিয়ে জয়েন করার পরে লাইফটাইম সাপোর্ট পাবেন।</p>
+        </div>
+
+        <div class="benefit-card">
+          <div class="benefit-icon">
+            <i class="fas fa-rocket"></i>
+          </div>
+          <h3 class="benefit-title">দ্রুত ইনকাম</h3>
+          <p class="benefit-desc">কাজ পাওয়ার পর খুব দ্রুত কাজটি শুরু করে ইনক   ম শুরু করতে পারবেন।</p>
+        </div>
+
+        <div class="benefit-card">
+          <div class="benefit-icon">
+            <i class="fas fa-chart-line"></i>
+          </div>
+          <h3 class="benefit-title">বেশি ইনকাম</h3>
+          <p class="benefit-desc">অল্প সময়ে বেশি ইনকাম করা যায় এমন সব ধরণের সুবিধা পাবেন।</p>
+        </div>
+
+        <div class="benefit-card">
+          <div class="benefit-icon">
+            <i class="fas fa-trophy"></i>
+          </div>
+          <h3 class="benefit-title">প্রতিযোগিতা ও পুরস্কার</h3>
+          <p class="benefit-desc">কাজের পাশাপাশী বিভিন্ন ধরণের প্রতিযোগিতা থেকে পুরস্কার জেতার সুযোগ।</p>
+        </div>
+
+        <div class="benefit-card">
+          <div class="benefit-icon">
+            <i class="fas fa-clock"></i>
+          </div>
+          <h3 class="benefit-title">দ্রুততম সেবা</h3>
+          <p class="benefit-desc">মেম্বারদের দ্রুততম সময়ের মধ্যে ইনকামের ব্যবস্থা    রিয়ে দিতে চেষ্টা করি।</p>
+        </div>
+
+        <div class="benefit-card">
+          <div class="benefit-icon">
+            <i class="fas fa-star"></i>
+          </div>
+          <h3 class="benefit-title">জীবন পরিবর্তন</h3>
+          <p class="benefit-desc">আপনি যদি জীবনকে পরিবর্তন করতে চান তাহলে সঠিক জায়গায় এসেছেন।</p>
+        </div>
+
+        <div class="benefit-card">
+          <div class="benefit-icon">
+            <i class="fas fa-mobile-alt"></i>
+          </div>
+          <h3 class="benefit-title">শুধু স্মার্টফোন দরকার</h3>
+          <p class="benefit-desc">কাজ করতে চাইলে অবশ্যই একটি স্মার্ট ফোন থাকতে হবে।</p>
+        </div>
+      </div>
+
+      <div class="motivation-section">
+        <div class="motivation-card">
+          <h3 class="motivation-title">
+            <i class="fas fa-lightbulb"></i>
+            সুবর্ণ সুযোগ
+          </h3>
+          <p class="motivation-text">
+            অলস বসে না থেকে অবসর সময়কে কাজে লাগিয়ে ইনকাম করতে চান তবে এটি আপনার জন্য একটি সুবর্ণ সুযোগ।
+          </p>
+        </div>
+
+        <div class="motivation-card">
+          <h3 class="motivation-title">
+            <i class="fas fa-graduation-cap"></i>
+            কাজ করুন, শিখুন
+          </h3>
+          <p class="motivation-text">
+            কাজ করুন, কাজ শিখুন, জীবনের পরিবর্তন করুন।
+          </p>
+        </div>
+
+        <div class="motivation-card">
+          <h3 class="motivation-title">
+            <i class="fas fa-hands-helping"></i>
+            আমরা আপনার পাশে
+          </h3>
+          <p class="motivation-text">
+            ইনশাআল্লাহ আমরা সব সময় আপনাদের পাশে থাকবো সারা জীবন থাকবো।
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Referral Section -->
+  <section class="referral-section">
+    <h2 class="section-title" style="color: #333;">রেফার জেনারেশন</h2>
+    <div class="referral-grid">
+      <div class="referral-card">
+        <div class="generation-title">Generation 1</div>
+        <div class="generation-amount">৳30</div>
+      </div>
+      <div class="referral-card">
+        <div class="generation-title">Generation 2</div>
+        <div class="generation-amount">৳5</div>
+      </div>
+      <div class="referral-card">
+        <div class="generation-title">Generation 3</div>
+        <div class="generation-amount">৳3</div>
+      </div>
+      <div class="referral-card">
+        <div class="generation-title">Generation 4</div>
+        <div class="generation-amount">৳2</div>
+      </div>
+      <div class="referral-card">
+        <div class="generation-title">Generation 5</div>
+        <div class="generation-amount">৳2</div>
+      </div>
+      <div class="referral-card">
+        <div class="generation-title">Generation 6</div>
+        <div class="generation-amount">৳1</div>
+      </div>
+      <div class="referral-card">
+        <div class="generation-title">Generation 7</div>
+        <div class="generation-amount">৳1</div>
+      </div>
+      <div class="referral-card">
+        <div class="generation-title">Generation 8</div>
+        <div class="generation-amount">৳1</div>
+      </div>
+      <div class="referral-card">
+        <div class="generation-title">Generation 9</div>
+        <div class="generation-amount">৳1</div>
+      </div>
+      <div class="referral-card">
+        <div class="generation-title">Generation 10</div>
+        <div class="generation-amount">৳1</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>Copyright © 2025 All Rights Reserved By <span class="footer-brand">Op.io</span></p>
+  </footer>
+
+  <!-- Help Button -->
+  <a href="help.html" class="help-button">
+    <i class="fas fa-headset"></i>
+    <span>হেল্প</span>
+  </a>
+
+  <script>
+
+    // Counter Animation
+    function animateValue(obj, start, end, duration) {
+        let startTimestamp = null;
+        const step = (timestamp) => {
+            if (!startTimestamp) startTimestamp = timestamp;
+            const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+            obj.innerHTML = Math.floor(progress * (end - start) + start).toLocaleString();
+            if (progress < 1) {
+                window.requestAnimationFrame(step);
+            }
+        };
+        window.requestAnimationFrame(step);
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const counters = entry.target.querySelectorAll('.stat-number');
+                counters.forEach((counter, index) => {
+                    const target = +counter.getAttribute('data-target');
+                    setTimeout(() => {
+                        animateValue(counter, 0, target, 1500);
+                    }, index * 200); // Stagger animation start
+                });
+                observer.unobserve(entry.target); // Animate only once
+            }
+        });
+    }, {
+        threshold: 0.5
+    });
+
+    const statsSection = document.querySelector('.stats-section');
+    if (statsSection) {
+        observer.observe(statsSection);
+    }
+
+    // Copy to clipboard function
+    function copyToClipboard(text, element) {
+      navigator.clipboard.writeText(text).then(() => {
+        const copiedSpan = element.querySelector('.copied');
+        copiedSpan.style.display = 'inline';
+        setTimeout(() => {
+          copiedSpan.style.display = 'none';
+        }, 2000);
+      }).catch(() => {
+        // Fallback for older browsers
+        const tempInput = document.createElement('input');
+        document.body.appendChild(tempInput);
+        tempInput.value = text;
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+        
+        const copiedSpan = element.querySelector('.copied');
+        copiedSpan.style.display = 'inline';
+        setTimeout(() => {
+          copiedSpan.style.display = 'none';
+        }, 2000);
+      });
+    }
+
+    // Smooth scrolling for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+          target.scrollIntoView({
+            behavior: 'smooth',
+            block: 'start'
+          });
+        }
+      });
+    });
+  </script>
+</body>
+</html>

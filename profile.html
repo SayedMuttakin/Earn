@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EarnWalk - Profile Level</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+  <script src="firebase-config.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(to right, #ff2fbf, #8e2de2);
+      min-height: 100vh;
+      color: #333;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 1rem;
+      overflow-y: auto;
+    }
+
+    .profile-container {
+      width: 100%;
+      max-width: 500px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 16px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      overflow: hidden;
+    }
+
+    .profile-header {
+      padding: 1.5rem;
+      background: linear-gradient(to right, #ff2fbf, #8e2de2);
+      color: white;
+      font-size: 1.5rem;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .profile-content {
+      padding: 2rem;
+    }
+
+    .level-container {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+
+    .level-display {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 0.5rem;
+    }
+
+    .points-display {
+      font-size: 1.25rem;
+      color: #64748b;
+      margin-bottom: 1rem;
+    }
+
+    .progress-container {
+      background: #e2e8f0;
+      border-radius: 8px;
+      height: 16px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      background: linear-gradient(to right, #ff2fbf, #8e2de2);
+      height: 100%;
+      border-radius: 8px;
+      transition: width 0.5s ease;
+    }
+
+    .level-rewards h3 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: #1e293b;
+      margin-bottom: 1.5rem;
+      text-align: center;
+    }
+
+    .reward-item {
+      display: flex;
+      align-items: center;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+      transition: all 0.3s ease;
+    }
+    
+    .reward-item:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+
+    .reward-icon {
+      font-size: 1.5rem;
+      margin-right: 1rem;
+    }
+
+    .reward-text {
+      flex: 1;
+      color: #334155;
+    }
+
+    .reward-achieved {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: #10b981;
+    }
+    
+    .reward-achieved.not-achieved {
+        color: #9ca3af;
+    }
+
+    .back-btn {
+      display: block;
+      width: fit-content;
+      margin: 2rem auto 0;
+      padding: 0.75rem 1.5rem;
+      border: none;
+      border-radius: 8px;
+      background: linear-gradient(to right, #ff2fbf, #8e2de2);
+      color: white;
+      text-decoration: none;
+      font-weight: 500;
+      transition: all 0.3s ease;
+    }
+
+    .back-btn:hover {
+      opacity: 0.9;
+      transform: translateY(-2px);
+    }
+
+    .user-info {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+
+    .user-email {
+      font-size: 1.1rem;
+      color: #64748b;
+      margin-bottom: 0.5rem;
+    }
+
+    .user-status {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      background: #10b981;
+      color: white;
+      border-radius: 20px;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    @media (max-width: 768px) {
+      .profile-content {
+        padding: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="profile-container">
+    <div class="profile-header">
+      Profile Level
+    </div>
+    <div class="profile-content">
+      <!-- Loading state -->
+      <div id="loadingState" style="text-align: center; padding: 2rem;">
+        <div style="font-size: 1.2rem; color: #64748b;">Loading profile...</div>
+      </div>
+      
+      <!-- Profile content -->
+      <div id="profileContent" style="display: none;">
+        <div class="user-info">
+          <div class="user-email" id="userEmail">Loading...</div>
+          <div class="user-status">Active User</div>
+        </div>
+
+        <div class="level-container">
+          <div class="level-display" id="levelDisplay">Level 1</div>
+          <div class="points-display" id="pointsDisplay">0 Referrals</div>
+          <div class="progress-container">
+            <div class="progress-bar" id="progressBar" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <div class="level-rewards">
+          <h3>Level Rewards</h3>
+          <div class="reward-item">
+            <div class="reward-icon">🎁</div>
+            <div class="reward-text">Level 1: Reach 200 Direct Referrals (Gift: T-Shirt)</div>
+            <div class="reward-achieved not-achieved" id="level1Reward">❌</div>
+          </div>
+          <div class="reward-item">
+            <div class="reward-icon">🎁</div>
+            <div class="reward-text">Level 2: Reach 500 Direct Referrals (Gift: T-Shirt + Crest)</div>
+            <div class="reward-achieved not-achieved" id="level2Reward">❌</div>
+          </div>
+          <div class="reward-item">
+            <div class="reward-icon">🎁</div>
+            <div class="reward-text">Level 3: Reach 1000 Direct Referrals (Gift: Attractive Gift + T-Shirt + Crest)</div>
+            <div class="reward-achieved not-achieved" id="level3Reward">❌</div>
+          </div>
+          <div class="reward-item">
+            <div class="reward-icon">🎁</div>
+            <div class="reward-text">Level 4: Reach 2000 Direct Referrals (Gift: Attractive Gift + Crest)</div>
+            <div class="reward-achieved not-achieved" id="level4Reward">❌</div>
+          </div>
+          <div class="reward-item">
+            <div class="reward-icon">🎁</div>
+            <div class="reward-text">Level 5: Reach 4000 Direct Referrals (Gift: Special Gift + Crest)</div>
+            <div class="reward-achieved not-achieved" id="level5Reward">❌</div>
+          </div>
+        </div>
+        
+        <a href="dashboard.html" class="back-btn">Back to Dashboard</a>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Check user authentication status
+    firebase.auth().onAuthStateChanged(function(user) {
+      if (!user) {
+        // If user is not logged in, redirect to login page
+        setTimeout(() => {
+          window.location.href = 'login.html';
+        }, 100);
+      } else {
+        // User is logged in, load profile data
+        loadProfileData(user);
+      }
+    });
+
+    async function loadProfileData(user) {
+      // Show user email
+      document.getElementById('userEmail').textContent = user.email;
+      
+      // Get direct referral count from referralEarnings node (generation 1 = direct referrals)
+      let directReferralCount = 0;
+      
+      try {
+        const referralEarningsRef = firebase.database().ref('referralEarnings/' + user.uid);
+        const earningsSnapshot = await referralEarningsRef.once('value');
+        const earnings = earningsSnapshot.val();
+        
+        if (earnings) {
+          // Count only generation 1 (direct) referrals
+          Object.values(earnings).forEach(earning => {
+            if (earning.generation === 1) {
+              directReferralCount++;
+            }
+          });
+        }
+      } catch (error) {
+        console.log('Error loading referral earnings:', error);
+        directReferralCount = 0;
+      }
+      
+      updateProfile(directReferralCount);
+    }
+
+    function updateProfile(referralCount) {
+      const points = referralCount;
+      const level = calculateLevel(points);
+      const { currentLevelPoints, nextLevelPoints } = getLevelInfo(level);
+      const progress = nextLevelPoints > currentLevelPoints ? ((points - currentLevelPoints) / (nextLevelPoints - currentLevelPoints)) * 100 : 100;
+
+      document.getElementById('levelDisplay').textContent = `Level ${level + 1}`;
+      document.getElementById('pointsDisplay').textContent = `${points} Direct Referrals`;
+      document.getElementById('progressBar').style.width = `${progress}%`;
+
+      // Update rewards
+      updateRewardStatus('level1Reward', points >= 200);
+      updateRewardStatus('level2Reward', points >= 500);
+      updateRewardStatus('level3Reward', points >= 1000);
+      updateRewardStatus('level4Reward', points >= 2000);
+      updateRewardStatus('level5Reward', points >= 4000);
+
+      // Show profile content and hide loading state
+      document.getElementById('loadingState').style.display = 'none';
+      document.getElementById('profileContent').style.display = 'block';
+    }
+
+    function calculateLevel(points) {
+      if (points >= 4000) return 5;
+      if (points >= 2000) return 4;
+      if (points >= 1000) return 3;
+      if (points >= 500) return 2;
+      if (points >= 200) return 1;
+      return 0; // Base level
+    }
+
+    function getLevelInfo(level) {
+        switch(level) {
+            case 0: return { currentLevelPoints: 0, nextLevelPoints: 200 };
+            case 1: return { currentLevelPoints: 200, nextLevelPoints: 500 };
+            case 2: return { currentLevelPoints: 500, nextLevelPoints: 1000 };
+            case 3: return { currentLevelPoints: 1000, nextLevelPoints: 2000 };
+            case 4: return { currentLevelPoints: 2000, nextLevelPoints: 4000 };
+            case 5: return { currentLevelPoints: 4000, nextLevelPoints: 4000 };
+            default: return { currentLevelPoints: 0, nextLevelPoints: 200 };
+        }
+    }
+
+    function updateRewardStatus(elementId, isAchieved) {
+        const element = document.getElementById(elementId);
+        if (element) {
+            if(isAchieved) {
+                element.textContent = '✅';
+                element.classList.remove('not-achieved');
+            } else {
+                element.textContent = '❌';
+                element.classList.add('not-achieved');
+            }
+        }
+    }
+  </script>
+</body>
+</html>

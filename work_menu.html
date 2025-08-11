@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EarnWalk - My Work</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* Reset and base styles */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    html, body {
+      height: 100%;
+      overflow-x: hidden;
+      font-family: 'Poppins', sans-serif;
+    }
+    
+    body {
+      min-height: 100vh;
+      overflow-y: auto;
+      background: linear-gradient(135deg, #ff2fbf, #8e2de2);
+      padding: 10px;
+    }
+    
+    /* Work menu container */
+    .work-menu-container {
+      width: 100%;
+      max-width: 500px;
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      margin: 0 auto;
+      overflow: visible;
+    }
+    
+    /* Header - Simple and reliable */
+    .work-menu-header {
+      background: linear-gradient(135deg, #ff2fbf, #8e2de2);
+      color: white;
+      padding: 20px 15px;
+      text-align: center;
+      font-size: 22px;
+      font-weight: 700;
+      width: 100%;
+      display: block;
+      box-sizing: border-box;
+      word-wrap: break-word;
+      white-space: normal;
+      line-height: 1.3;
+      border-radius: 15px 15px 0 0;
+    }
+    
+    .work-menu-content {
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    
+    /* Menu items - always centered with equal padding */
+    .menu-item {
+      background: #d4e9ff !important;
+      margin: 10px auto !important;
+      padding: 15px 25px !important;
+      border-radius: 30px !important;
+      color: #333 !important;
+      font-weight: bold !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      cursor: pointer !important;
+      transition: all 0.3s ease !important;
+      border: 1px solid #b3d9ff !important;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
+      opacity: 1 !important;
+      visibility: visible !important;
+      position: relative !important;
+      z-index: 1 !important;
+      width: calc(100% - 30px) !important;
+      max-width: 440px !important;
+      transform: none !important;
+    }
+    
+    .menu-item:hover {
+      background: #a7ccff !important;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
+      transform: none !important;
+    }
+    
+    .menu-item:active {
+      background: #9bc5ff !important;
+      transform: scale(0.98) !important;
+    }
+    
+    /* Left content with proper spacing */
+    .menu-left-content {
+      display: flex !important;
+      align-items: center !important;
+      flex: 1 !important;
+      min-width: 0 !important;
+    }
+    
+    .menu-icon {
+      font-size: 20px !important;
+      margin-right: 10px !important;
+      flex-shrink: 0 !important;
+    }
+    
+    .menu-text {
+      flex: 1 !important;
+      text-align: left !important;
+    }
+    
+    /* Right content with proper spacing */
+    .work-status {
+      background: linear-gradient(135deg, #ff2fbf, #8e2de2) !important;
+      color: white !important;
+      padding: 5px 12px !important;
+      border-radius: 15px !important;
+      font-size: 12px !important;
+      font-weight: 600 !important;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2) !important;
+      flex-shrink: 0 !important;
+      margin-left: 15px !important;
+    }
+    
+    /* Header section */
+    .header-section {
+      padding: 0;
+      margin-bottom: 10px;
+    }
+    
+    /* Work items section */
+    .work-items-section {
+      padding: 0;
+      margin: 0;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    
+    /* Telegram info section */
+    .telegram-info {
+      margin: 20px auto;
+      padding: 15px 25px;
+      background: linear-gradient(135deg, #ff2fbf, #8e2de2);
+      border-radius: 15px;
+      color: white;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(255, 47, 191, 0.3);
+      width: calc(100% - 30px);
+      max-width: 440px;
+    }
+    
+    .telegram-info h3 {
+      margin: 0 0 15px 0;
+      font-size: 18px;
+      font-weight: 600;
+    }
+    
+    .telegram-info p {
+      margin: 0 0 15px 0;
+      font-size: 14px;
+      opacity: 0.9;
+    }
+    
+    /* Back button - always visible */
+    .back-btn {
+      margin: 20px auto;
+      background: linear-gradient(135deg, #ff2fbf, #8e2de2);
+      color: white;
+      border: none;
+      padding: 12px 30px;
+      border-radius: 25px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 16px;
+      transition: all 0.3s;
+      text-decoration: none;
+      text-align: center;
+      width: fit-content;
+      box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+      display: block !important;
+      visibility: visible !important;
+      opacity: 1 !important;
+      position: relative !important;
+      z-index: 100 !important;
+    }
+    
+    .back-btn:hover {
+      background: linear-gradient(135deg, #ff2fbf, #8e2de2);
+      opacity: 0.9;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(255, 47, 191, 0.4);
+    }
+
+    /* Mobile responsive - Tablet */
+    @media (max-width: 768px) {
+      body {
+        padding: 8px;
+      }
+      
+      .work-menu-container {
+        border-radius: 12px;
+      }
+      
+      .work-menu-header {
+        padding: 18px 12px;
+        font-size: 20px;
+        border-radius: 12px 12px 0 0;
+      }
+      
+      .menu-item {
+        margin: 8px auto !important;
+        padding: 12px 20px !important;
+        width: calc(100% - 24px) !important;
+        max-width: 420px !important;
+      }
+      
+      .menu-icon {
+        font-size: 18px !important;
+      }
+      
+      .telegram-info {
+        margin: 15px auto;
+        padding: 12px 20px;
+        border-radius: 12px;
+        width: calc(100% - 24px);
+        max-width: 420px;
+      }
+      
+      .telegram-info h3 {
+        font-size: 16px;
+      }
+      
+      .telegram-info p {
+        font-size: 13px;
+      }
+      
+      .back-btn {
+        margin: 18px auto;
+        padding: 14px 28px;
+        font-size: 15px;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+      }
+    }
+
+    /* Mobile responsive - Phone */
+    @media (max-width: 480px) {
+      body {
+        padding: 5px;
+      }
+      
+      .work-menu-container {
+        border-radius: 10px;
+      }
+      
+      .work-menu-header {
+        padding: 15px 10px;
+        font-size: 18px;
+        font-weight: 600;
+        border-radius: 10px 10px 0 0;
+        line-height: 1.4;
+      }
+      
+      .menu-item {
+        margin: 6px auto !important;
+        padding: 10px 18px !important;
+        width: calc(100% - 20px) !important;
+        max-width: 400px !important;
+      }
+      
+      .menu-icon {
+        font-size: 16px !important;
+      }
+      
+      .back-btn {
+        margin: 15px auto;
+        padding: 12px 24px;
+        font-size: 14px;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+      }
+      
+      .telegram-info {
+        margin: 12px auto;
+        padding: 10px 18px;
+        border-radius: 10px;
+        width: calc(100% - 20px);
+        max-width: 400px;
+      }
+      
+      .telegram-info h3 {
+        font-size: 15px;
+      }
+      
+      .telegram-info p {
+        font-size: 12px;
+      }
+    }
+
+    /* Small mobile */
+    @media (max-width: 360px) {
+      body {
+        padding: 3px;
+      }
+      
+      .work-menu-container {
+        border-radius: 8px;
+      }
+      
+      .work-menu-header {
+        padding: 12px 8px;
+        font-size: 16px;
+        font-weight: 600;
+        border-radius: 8px 8px 0 0;
+        line-height: 1.5;
+      }
+      
+      .menu-item {
+        margin: 5px auto !important;
+        padding: 8px 15px !important;
+        width: calc(100% - 16px) !important;
+        max-width: 330px !important;
+      }
+      
+      .telegram-info {
+        margin: 10px auto;
+        padding: 8px 15px;
+        border-radius: 8px;
+        width: calc(100% - 16px);
+        max-width: 330px;
+      }
+      
+      .back-btn {
+        margin: 12px auto;
+        padding: 10px 20px;
+        font-size: 13px;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+      }
+    }
+
+    /* Very small screens */
+    @media (max-width: 320px) {
+      .work-menu-header {
+        padding: 10px 6px;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.5;
+      }
+      
+      .menu-item {
+        margin: 4px auto !important;
+        padding: 6px 12px !important;
+        width: calc(100% - 12px) !important;
+        max-width: 290px !important;
+      }
+      
+      .telegram-info {
+        margin: 8px auto;
+        padding: 6px 12px;
+        width: calc(100% - 12px);
+        max-width: 290px;
+      }
+      
+      .back-btn {
+        margin: 10px auto;
+        padding: 8px 16px;
+        font-size: 12px;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+      }
+    }
+  </style>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+  <script src="firebase-config.js"></script>
+</head>
+<body>
+  <script>
+document.addEventListener('DOMContentLoaded', function() {
+  firebase.auth().onAuthStateChanged(function(user) {
+    if (!user) {
+      window.location.href = 'login.html';
+    } else {
+      console.log('User logged in, menu items should be visible');
+    }
+  });
+});
+  </script>
+  
+  <div class="work-menu-container" id="workMenuContainer">
+    <div class="header-section">
+      <div class="work-menu-header">
+        My Work Menu
+      </div>
+      <!-- Telegram Groups Section -->
+      <div class="telegram-info">
+        <h3>📱 Join Our Telegram Groups</h3>
+        <p>Join these groups for exclusive tasks and bonuses!</p>
+      </div>
+    </div>
+    
+    <div class="work-menu-content">
+      <div class="work-items-section">
+        <div class="menu-item" onclick="openTelegramGroup('https://t.me/+hJkqj1G-vkM3NjNl')" data-work="telegram1">
+          <div class="menu-left-content">
+            <span class="menu-icon">📧</span>
+            <span class="menu-text">1. Gmail Work</span>
+          </div>
+          <span class="work-status">Join Now</span>
+        </div>
+        
+        <div class="menu-item" onclick="openTelegramGroup('https://t.me/+ut8faq8in0c0MmFl')" data-work="telegram2">
+          <div class="menu-left-content">
+            <span class="menu-icon">📘</span>
+            <span class="menu-text">2. Facebook Work</span>
+          </div>
+          <span class="work-status">Join Now</span>
+        </div>
+        
+        <div class="menu-item" onclick="openTelegramGroup('https://t.me/+vVMsPj6uEHVjMzg1')" data-work="telegram3">
+          <div class="menu-left-content">
+            <span class="menu-icon">👥</span>
+            <span class="menu-text">3. Refer Generation</span>
+          </div>
+          <span class="work-status">Join Now</span>
+        </div>
+        
+        <div class="menu-item" onclick="openTelegramGroup('https://t.me/+PBbGnS-s11E1M2E1')" data-work="telegram4">
+          <div class="menu-left-content">
+            <span class="menu-icon">⌨️</span>
+            <span class="menu-text">4. Typing</span>
+          </div>
+          <span class="work-status">Join Now</span>
+        </div>
+        
+        <div class="menu-item" onclick="openTelegramGroup('https://t.me/+BokbmuOF_ulhNGRl')" data-work="telegram5">
+          <div class="menu-left-content">
+            <span class="menu-icon">🎥</span>
+            <span class="menu-text">5. Watch Video</span>
+          </div>
+          <span class="work-status">Join Now</span>
+        </div>
+        
+        <div class="menu-item" onclick="openTelegramGroup('https://t.me/+6dkxHsQpTfA3Mzg1')" data-work="telegram6">
+          <div class="menu-left-content">
+            <span class="menu-icon">🔗</span>
+            <span class="menu-text">6. Website Visit Work</span>
+          </div>
+          <span class="work-status">Join Now</span>
+        </div>
+        
+        <div class="menu-item" onclick="openTelegramGroup('https://t.me/+IBITUFY2QkNlZmI9')" data-work="telegram7">
+          <div class="menu-left-content">
+            <span class="menu-icon">💰</span>
+            <span class="menu-text">7. Daily Offer</span>
+          </div>
+          <span class="work-status">Join Now</span>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Back button - always visible -->
+    <a href="dashboard.html" class="back-btn">
+      ← Back to Dashboard
+    </a>
+  </div>
+
+  <script>
+    // Telegram group functionality
+    function openTelegramGroup(telegramUrl) {
+      // Check if user is authenticated
+      if (firebase.auth().currentUser) {
+        // Show confirmation modal before opening Telegram
+        showTelegramModal(telegramUrl, firebase.auth().currentUser);
+      } else {
+        alert('Please login first');
+        window.location.href = 'login.html';
+      }
+    }
+
+    function showTelegramModal(telegramUrl, user) {
+      const modal = document.createElement('div');
+      modal.id = 'telegramModal';
+      modal.style.cssText = `
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.8);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 10000;
+      `;
+      
+      modal.innerHTML = `
+        <div style="
+          background: white;
+          padding: 30px;
+          border-radius: 15px;
+          max-width: 400px;
+          width: 90%;
+          text-align: center;
+        ">
+          <h3 style="color: #8e2de2; margin-bottom: 15px;">📱 Join Telegram Group</h3>
+          <p style="margin-bottom: 15px;">You're about to join our exclusive Telegram group!</p>
+          <div style="background: #f8f8f8; padding: 15px; border-radius: 10px; margin-bottom: 20px;">
+            <strong>Benefits:</strong><br>
+            • Get exclusive tasks and bonuses<br>
+            • Connect with other members<br>
+            • Receive important updates<br>
+            • Access to special promotions
+          </div>
+          <div style="display: flex; gap: 10px; justify-content: center;">
+            <button onclick="joinTelegramGroup('${telegramUrl}', '${user.uid}')" style="
+              background: linear-gradient(135deg, #ff2fbf, #8e2de2);
+              color: white;
+              border: none;
+              padding: 12px 20px;
+              border-radius: 8px;
+              cursor: pointer;
+              font-weight: 500;
+            ">Join Group</button>
+            <button onclick="closeTelegramModal()" style="
+              background: #ccc;
+              color: #333;
+              border: none;
+              padding: 12px 20px;
+              border-radius: 8px;
+              cursor: pointer;
+              font-weight: 500;
+            ">Cancel</button>
+          </div>
+        </div>
+      `;
+      
+      document.body.appendChild(modal);
+    }
+
+    function joinTelegramGroup(telegramUrl, userId) {
+      closeTelegramModal();
+      
+      // Open Telegram group in new tab
+      window.open(telegramUrl, '_blank');
+      
+      alert('Thank you for joining our Telegram group! 🎉');
+    }
+
+    function closeTelegramModal() {
+      const modal = document.getElementById('telegramModal');
+      if (modal) {
+        modal.remove();
+      }
+    }
+  </script>
+  
+  </body>
+</html>

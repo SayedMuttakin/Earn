@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EarnWalk - Leaderboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+  <script src="firebase-config.js"></script>
+  <style>
+    .leaderboard-container {
+      width: 100%;
+      max-width: 500px;
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      overflow: hidden;
+      margin: 20px auto;
+    }
+    
+    .leaderboard-header {
+      background: linear-gradient(135deg, #ff2fbf, #8e2de2);
+      color: white;
+      padding: 20px;
+      text-align: center;
+      font-size: 24px;
+      font-weight: 600;
+    }
+    
+    .leaderboard-content {
+      padding: 20px;
+    }
+    
+    .leaderboard-info {
+      text-align: center;
+      padding: 15px;
+      background: #f8f9fa;
+      margin-bottom: 20px;
+      border-radius: 10px;
+      border: 2px solid #e9ecef;
+    }
+    
+    .leaderboard-info h4 {
+      margin: 0 0 8px 0;
+      color: #8e2de2;
+      font-size: 18px;
+      font-weight: 600;
+    }
+    
+    .leaderboard-info p {
+      margin: 0;
+      font-size: 14px;
+      color: #666;
+    }
+
+    .top-limit-info {
+      text-align: center;
+      padding: 10px;
+      background: linear-gradient(135deg, #ff2fbf, #8e2de2);
+      color: white;
+      margin-bottom: 15px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    
+    .leaderboard-list {
+      margin-bottom: 20px;
+    }
+    
+    .leaderboard-item {
+      display: flex;
+      align-items: center;
+      background: #f8f9fa;
+      border-radius: 10px;
+      padding: 15px;
+      margin-bottom: 10px;
+      border: 1px solid #e9ecef;
+      transition: all 0.3s ease;
+    }
+    
+    .leaderboard-item:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    
+    .leaderboard-rank {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 18px;
+      margin-right: 15px;
+      flex-shrink: 0;
+    }
+    
+    .leaderboard-rank.gold {
+      background: linear-gradient(135deg, #ffd700, #ffed4e);
+      color: #8b4513;
+      box-shadow: 0 4px 8px rgba(255, 215, 0, 0.3);
+    }
+    
+    .leaderboard-rank.silver {
+      background: linear-gradient(135deg, #c0c0c0, #e8e8e8);
+      color: #696969;
+      box-shadow: 0 4px 8px rgba(192, 192, 192, 0.3);
+    }
+    
+    .leaderboard-rank.bronze {
+      background: linear-gradient(135deg, #cd7f32, #daa520);
+      color: #8b4513;
+      box-shadow: 0 4px 8px rgba(205, 127, 50, 0.3);
+    }
+    
+    .leaderboard-rank.regular {
+      background: linear-gradient(135deg, #6c757d, #495057);
+      color: white;
+      box-shadow: 0 4px 8px rgba(108, 117, 125, 0.3);
+    }
+    
+    .leaderboard-user {
+      flex: 1;
+      min-width: 0;
+    }
+    
+    .leaderboard-name {
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 4px;
+      font-size: 16px;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+      line-height: 1.3;
+    }
+    
+    .leaderboard-points {
+      color: #666;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    
+    .leaderboard-rank-text {
+      color: #ff2fbf;
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+    
+    .leaderboard-badge {
+      margin-left: 10px;
+      padding: 4px 8px;
+      border-radius: 15px;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      min-width: 80px;
+      flex-shrink: 0;
+    }
+    
+    .badge-champion {
+      background: linear-gradient(135deg, #ffd700, #ffed4e);
+      color: #8b4513;
+    }
+    
+    .badge-runner-up {
+      background: linear-gradient(135deg, #c0c0c0, #e8e8e8);
+      color: #696969;
+    }
+    
+    .badge-third {
+      background: linear-gradient(135deg, #cd7f32, #daa520);
+      color: #8b4513;
+    }
+    
+    .badge-top10 {
+      background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+      color: white;
+    }
+    
+    .badge-top30 {
+      background: linear-gradient(135deg, #3498db, #2980b9);
+      color: white;
+    }
+    
+    .badge-regular {
+      background: linear-gradient(135deg, #6c757d, #495057);
+      color: white;
+    }
+    
+    .current-user {
+      background: rgba(255, 47, 191, 0.1);
+      border: 2px solid #ff2fbf;
+      box-shadow: 0 4px 12px rgba(255, 47, 191, 0.2);
+    }
+    
+    .current-user .leaderboard-name {
+      color: #ff2fbf;
+    }
+    
+    .no-leaderboard {
+      text-align: center;
+      padding: 40px 20px;
+      color: #666;
+      font-style: italic;
+      background: #f8f9fa;
+      border-radius: 10px;
+      border: 2px dashed #dee2e6;
+    }
+    
+    .back-btn {
+      background: linear-gradient(135deg, #ff2fbf, #8e2de2);
+      color: white;
+      border: none;
+      padding: 12px 30px;
+      border-radius: 25px;
+      cursor: pointer;
+      margin: 20px auto 0;
+      display: block;
+      font-weight: 600;
+      transition: all 0.3s;
+      text-decoration: none;
+      text-align: center;
+      width: fit-content;
+      box-shadow: 0 4px 15px rgba(255, 47, 191, 0.3);
+    }
+    
+    .back-btn:hover {
+      background: linear-gradient(135deg, #ff2fbf, #8e2de2);
+      opacity: 0.9;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(255, 47, 191, 0.4);
+    }
+
+    /* Mobile Responsive Styles */
+    @media (max-width: 768px) {
+      .leaderboard-container {
+        margin: 10px;
+        border-radius: 12px;
+      }
+      
+      .leaderboard-header {
+        padding: 15px;
+        font-size: 20px;
+      }
+      
+      .leaderboard-content {
+        padding: 15px;
+      }
+      
+      .leaderboard-item {
+        padding: 12px;
+        align-items: flex-start;
+      }
+      
+      .leaderboard-rank {
+        width: 45px;
+        height: 45px;
+        font-size: 16px;
+        margin-right: 12px;
+      }
+      
+      .leaderboard-user {
+        flex: 1;
+        min-width: 0;
+      }
+      
+      .leaderboard-name {
+        font-size: 15px;
+        margin-bottom: 3px;
+      }
+      
+      .leaderboard-points {
+        font-size: 13px;
+      }
+      
+      .leaderboard-rank-text {
+        font-size: 11px;
+      }
+      
+      .leaderboard-badge {
+        margin-left: 8px;
+        min-width: 70px;
+        font-size: 11px;
+        padding: 3px 6px;
+      }
+      
+      .leaderboard-info h4 {
+        font-size: 16px;
+      }
+      
+      .leaderboard-info p {
+        font-size: 13px;
+      }
+      
+      .top-limit-info {
+        font-size: 13px;
+        padding: 8px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .leaderboard-container {
+        margin: 5px;
+        border-radius: 10px;
+      }
+      
+      .leaderboard-header {
+        padding: 12px;
+        font-size: 18px;
+      }
+      
+      .leaderboard-content {
+        padding: 12px;
+      }
+      
+      .leaderboard-item {
+        padding: 10px;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      
+      .leaderboard-rank {
+        width: 40px;
+        height: 40px;
+        font-size: 14px;
+        margin-right: 10px;
+      }
+      
+      .leaderboard-user {
+        flex: 1;
+        min-width: 120px;
+      }
+      
+      .leaderboard-name {
+        font-size: 14px;
+        margin-bottom: 2px;
+      }
+      
+      .leaderboard-points {
+        font-size: 12px;
+      }
+      
+      .leaderboard-rank-text {
+        font-size: 10px;
+      }
+      
+      .leaderboard-badge {
+        margin-left: 0;
+        min-width: 60px;
+        font-size: 10px;
+        padding: 2px 5px;
+      }
+      
+      .leaderboard-info {
+        padding: 12px;
+      }
+      
+      .leaderboard-info h4 {
+        font-size: 15px;
+      }
+      
+      .leaderboard-info p {
+        font-size: 12px;
+      }
+      
+      .top-limit-info {
+        font-size: 12px;
+        padding: 6px;
+      }
+      
+      .back-btn {
+        padding: 10px 16px;
+        font-size: 14px;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .leaderboard-item {
+        padding: 8px;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      
+      .leaderboard-rank {
+        width: 35px;
+        height: 35px;
+        font-size: 12px;
+        margin-right: 0;
+        margin-bottom: 5px;
+      }
+      
+      .leaderboard-user {
+        width: 100%;
+        margin-bottom: 5px;
+      }
+      
+      .leaderboard-name {
+        font-size: 13px;
+      }
+      
+      .leaderboard-points {
+        font-size: 11px;
+      }
+      
+      .leaderboard-badge {
+        align-self: flex-end;
+        margin: 0;
+        font-size: 9px;
+        min-width: 50px;
+        padding: 2px 4px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="leaderboard-container" id="leaderboardContainer">
+    <div class="leaderboard-header">
+      🏆 Leaderboard
+    </div>
+    <div class="leaderboard-content">
+      <div class="leaderboard-info">
+        <h4>🏆 Direct Referral Leaderboard</h4>
+        <p>যার direct referral বেশি সে প্রথমে! Direct referral count অনুযায়ী ranking দেখানো হচ্ছে</p>
+      </div>
+      
+      <div class="top-limit-info">
+        🏅 Top 30 Users Only | শুধুমাত্র শীর্ষ ৩০ জন ব্যবহারকারী
+      </div>
+      
+      <div class="leaderboard-list" id="leaderboardList">
+        <div style="text-align: center; padding: 20px; color: #666;">Loading leaderboard...</div>
+      </div>
+      <a href="dashboard.html" class="back-btn">Back to Dashboard</a>
+    </div>
+  </div>
+  <script>
+    // Check user authentication status and load leaderboard
+    firebase.auth().onAuthStateChanged(function(user) {
+      if (!user) {
+        // If user is not logged in, redirect to login page
+        window.location.href = 'login.html';
+      } else {
+        loadLeaderboard(user);
+      }
+    });
+
+    function loadLeaderboard(currentUser) {
+      const leaderboardList = document.getElementById('leaderboardList');
+      
+      // Get all referral earnings data
+      const referralEarningsRef = firebase.database().ref('referralEarnings');
+      
+      referralEarningsRef.on('value', (snapshot) => {
+        leaderboardList.innerHTML = '';
+
+        if (!snapshot.exists()) {
+          leaderboardList.innerHTML = '<div class="no-leaderboard">No referral data found!</div>';
+          return;
+        }
+
+        const allEarnings = snapshot.val();
+        const userReferralCounts = {};
+
+        // Count direct referrals (generation 1) for each user
+        Object.keys(allEarnings).forEach(userId => {
+          const userEarnings = allEarnings[userId];
+          let directReferralCount = 0;
+          
+          if (userEarnings) {
+            Object.values(userEarnings).forEach(earning => {
+              if (earning.generation === 1) {
+                directReferralCount++;
+              }
+            });
+          }
+          
+          if (directReferralCount > 0) {
+            userReferralCounts[userId] = directReferralCount;
+          }
+        });
+
+        // Create leaderboard data with anonymous names
+        const leaderboardData = [];
+        Object.keys(userReferralCounts).forEach(userId => {
+          // Use anonymous names for privacy
+          let userName = `User ${userId.substring(0, 6)}`;
+          
+          // If it's the current user, we can show their actual name
+          if (userId === currentUser.uid) {
+            userName = 'You';
+          }
+          
+          leaderboardData.push({
+            uid: userId,
+            name: userName,
+            referralCount: userReferralCounts[userId]
+          });
+        });
+
+        // Sort by referral count (descending)
+        leaderboardData.sort((a, b) => b.referralCount - a.referralCount);
+
+        if (leaderboardData.length === 0) {
+          leaderboardList.innerHTML = '<div class="no-leaderboard">No users with referrals found yet!</div>';
+          return;
+        }
+
+        // Show only top 30 users
+        const top30Users = leaderboardData.slice(0, 30);
+        console.log(`Showing top ${top30Users.length} users out of ${leaderboardData.length} total users`);
+
+        top30Users.forEach((data, index) => {
+          const rank = index + 1;
+          const leaderboardItem = document.createElement('div');
+          leaderboardItem.className = 'leaderboard-item';
+
+          if (data.uid === currentUser.uid) {
+            leaderboardItem.classList.add('current-user');
+          }
+
+          const rankClass = getRankClass(rank);
+          const rankIcon = getRankIcon(rank);
+          const badgeClass = getBadgeClass(rank);
+          const rankText = getRankText(rank);
+
+          leaderboardItem.innerHTML = `
+            <div class="leaderboard-rank ${rankClass}">${rankIcon}${rank}</div>
+            <div class="leaderboard-user">
+              <div class="leaderboard-name">${data.name}</div>
+              <div class="leaderboard-points">${data.referralCount} Direct Referrals</div>
+              <div class="leaderboard-rank-text">${rankText}</div>
+            </div>
+            <div class="leaderboard-badge ${badgeClass}">${getBadge(rank)}</div>
+          `;
+
+          leaderboardList.appendChild(leaderboardItem);
+        });
+      }, (error) => {
+        console.error('Error loading referral earnings:', error);
+        leaderboardList.innerHTML = '<div class="no-leaderboard">Error loading leaderboard data!</div>';
+      });
+    }
+
+    function getRankClass(rank) {
+      if (rank === 1) return 'gold';
+      if (rank === 2) return 'silver';
+      if (rank === 3) return 'bronze';
+      return 'regular';
+    }
+
+    function getRankIcon(rank) {
+      if (rank === 1) return '👑 ';
+      if (rank === 2) return '🥈 ';
+      if (rank === 3) return '🥉 ';
+      return '';
+    }
+
+    function getBadgeClass(rank) {
+      if (rank === 1) return 'badge-champion';
+      if (rank === 2) return 'badge-runner-up';
+      if (rank === 3) return 'badge-third';
+      if (rank <= 10) return 'badge-top10';
+      if (rank <= 30) return 'badge-top30';
+      return 'badge-regular';
+    }
+
+    function getBadge(rank) {
+      if (rank === 1) return '🏆 Champion';
+      if (rank === 2) return '🥈 Runner-up';
+      if (rank === 3) return '🥉 Third Place';
+      if (rank <= 10) return '⭐ Top 10';
+      if (rank <= 30) return '🔥 Top 30';
+      return '📊 Active';
+    }
+
+    function getRankText(rank) {
+      if (rank === 1) return '🏆 Winner';
+      if (rank === 2) return '🥈 Runner Up';
+      if (rank === 3) return '🥉 3rd Position';
+      if (rank <= 10) return `🏅 Top ${rank}`;
+      if (rank <= 30) return `🔥 Top ${rank}`;
+      return `Rank #${rank}`;
+    }
+  </script>
+</body>
+</html>

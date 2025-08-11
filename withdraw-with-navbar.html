@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EarnWalk - Withdraw Money</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="welcome-text-fix.css">
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+  <script src="firebase-config.js"></script>
+</head>
+<body class="has-navbar">
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <img src="images/images/logo.png" alt="Logo" class="navbar-logo">
+      <span class="navbar-title">Op.io</span>
+    </div>
+    <div class="navbar-menu">
+      <button class="menu-toggle" id="menuToggle">
+        <span class="hamburger"></span>
+        <span class="hamburger"></span>
+        <span class="hamburger"></span>
+      </button>
+      <div class="dropdown-menu" id="dropdownMenu">
+        <a href="profile.html" class="dropdown-item">
+          <img src="https://img.icons8.com/ios/20/checked-user-male.png" alt="Profile">
+          Profile Level
+        </a>
+        <a href="work_menu.html" class="dropdown-item">
+          <img src="https://img.icons8.com/ios/20/briefcase.png" alt="Work">
+          My Work
+        </a>
+        <a href="balance.html" class="dropdown-item">
+          <img src="https://img.icons8.com/ios/20/money-bag.png" alt="Balance">
+          Balance
+        </a>
+        <a href="dashboard.html" class="dropdown-item">
+          <img src="https://img.icons8.com/ios/20/home.png" alt="Dashboard">
+          Dashboard
+        </a>
+        <a href="deposit.html" class="dropdown-item">
+          <img src="https://img.icons8.com/ios/20/money-bag.png" alt="Deposit">
+          Deposit
+        </a>
+        <a href="screenshot.html" class="dropdown-item">
+          <img src="https://img.icons8.com/ios/20/image.png" alt="Screenshot">
+          Screenshot
+        </a>
+        <a href="history.html" class="dropdown-item">
+          <img src="https://img.icons8.com/ios/20/time-machine.png" alt="History">
+          History
+        </a>
+        <a href="leaderboard.html" class="dropdown-item">
+          <img src="https://img.icons8.com/ios/20/trophy.png" alt="Leaderboard">
+          Leaderboard
+        </a>
+        <a href="notice.html" class="dropdown-item">
+          <img src="https://img.icons8.com/ios/20/megaphone.png" alt="Notice">
+          Notice Board
+        </a>
+        <a href="user-details.html" class="dropdown-item">
+          <img src="https://img.icons8.com/ios/20/user-male-circle.png" alt="User Details">
+          User Details
+        </a>
+        <a href="offer.html" class="dropdown-item">
+          <img src="https://img.icons8.com/ios/20/email-open.png" alt="Offer">
+          Offers
+        </a>
+        <a href="help.html" class="dropdown-item">
+          <img src="https://img.icons8.com/ios/20/help.png" alt="Help">
+          Help Center
+        </a>
+        <div class="dropdown-divider"></div>
+        <a href="login.html" class="dropdown-item logout">
+          <img src="https://img.icons8.com/ios/20/exit.png" alt="Logout">
+          Logout
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Animated Welcome Text -->
+  <div class="welcome-text-container">
+    <div class="welcome-text">⭐ <strong>Op.io-এ আপনাকে স্বাগতম!</strong></div>
+  </div>
+
+  <div class="container withdraw-container" id="withdrawContainer">
+    <div class="header">
+      <h1>💰 Withdraw Money</h1>
+    </div>
+    <div class="withdraw-content">
+      <div class="balance-display card">
+        <p><strong>💳 Available Balance</strong></p>
+        <div class="balance-amount" id="withdrawBalanceAmount" data-balance-display>0 BDT</div>
+        <hr style="border-top: 1px solid #eee; margin: 15px 0;">
+        <p><strong>💸 Total Withdrawn</strong></p>
+        <div class="balance-amount" id="totalWithdrawnAmount" style="color: #17a2b8;">0 BDT</div>
+        <small style="color: #666; font-size: 12px; margin-top: 15px; display: block;">Balance and withdrawal history are updated in real-time.</small>
+      </div>
+      
+      <div id="withdraw-alert" class="error-message" style="display: none; margin-bottom: 15px;"></div>
+
+      <div class="withdraw-message" id="withdrawMessage" style="display: none;">
+        Your withdraw request is pending. Admin will process it within 24 hours.
+      </div>
+      
+      <div class="withdraw-form card" id="withdrawForm">
+        <div class="input-group">
+          <label for="withdrawAmount"><i class="fas fa-money-bill-wave"></i> Amount</label>
+          <input type="number" id="withdrawAmount" placeholder="Enter amount" min="110">
+          <small style="color: #666; font-size: 12px;">Minimum withdrawal: 110 BDT</small>
+        </div>
+
+        <div class="input-group">
+          <label for="withdrawMethod"><i class="fas fa-wallet"></i> Withdraw Method</label>
+          <select id="withdrawMethod">
+            <option value="">Select Method</option>
+            <option value="Bkash">Bkash</option>
+            <option value="Nagad">Nagad</option>
+            <option value="Rocket">Rocket</option>
+          </select>
+        </div>
+        
+        <div class="input-group">
+          <label for="withdrawNumber"><i class="fas fa-hashtag"></i> Account Number</label>
+          <input type="text" id="withdrawNumber" placeholder="Enter your account number">
+        </div>
+        
+        <button class="btn withdraw-btn" id="withdrawBtn">💸 Withdraw</button>
+        
+        <div style="margin-top: 15px; padding: 15px; background: #f8f9fa; border-radius: 8px; border-left: 4px solid #007bff;">
+          <h4 style="margin: 0 0 10px 0; color: #007bff;">📋 Withdrawal Process:</h4>
+          <ul style="margin: 0; padding-left: 20px; color: #666; font-size: 14px;">
+            <li>📝 Your withdrawal request will be submitted for admin review</li>
+            <li>⏳ Admin will review and approve your request within 24 hours</li>
+            <li>💰 After approval, money will be sent to your selected payment method</li>
+            <li>🔄 Your balance will be updated after admin processes the withdrawal</li>
+            <li>📱 You'll receive confirmation via SMS/notification</li>
+          </ul>
+        </div>
+      </div>
+      
+      <div class="back-to-dashboard">
+        <a href="dashboard.html" class="back-btn">
+          <i class="fas fa-home"></i> Back To Dashboard
+        </a>
+      </div>
+    </div>
+  </div>
+  
+  <script src="navbar-fix.js" defer></script>
+  <script>
+    let currentUser = null;
+    let currentBalance = 0;
+    let currentUserData = null;
+
+    // Show alert function
+    function showAlert(message, type = 'error') {
+      const alertDiv = document.getElementById('withdraw-alert');
+      alertDiv.textContent = message;
+      alertDiv.className = type === 'success' ? 'success-message' : 'error-message';
+      alertDiv.style.display = 'block';
+      
+      // Auto hide after 5 seconds
+      setTimeout(() => {
+        alertDiv.style.display = 'none';
+      }, 5000);
+    }
+
+    // Process withdrawal function - Admin-approved approach
+    function processWithdrawal(user, amount, method, number, currentBalance) {
+      const withdrawBtn = document.getElementById('withdrawBtn');
+      const withdrawForm = document.getElementById('withdrawForm');
+      const withdrawMessage = document.getElementById('withdrawMessage');
+      
+      console.log('🔄 Processing withdrawal:', { amount, method, number, currentBalance });
+      
+      // Create withdrawal request data
+      const withdrawalData = {
+        userId: user.uid,
+        userEmail: user.email,
+        userName: currentUserData.name || 'Unknown User',
+        amount: amount,
+        method: method,
+        accountNumber: number,
+        status: 'pending',
+        requestDate: new Date().toISOString(),
+        processedDate: null,
+        currentBalance: currentBalance,
+        newBalance: currentBalance - amount
+      };
+      
+      // Generate unique withdrawal ID
+      const withdrawalId = 'withdraw_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+      
+      console.log('📤 Saving withdrawal request for admin approval...');
+      
+      // Save withdrawal request - Admin will handle balance update
+      firebase.database().ref('withdrawals/' + withdrawalId).set(withdrawalData)
+        .then(() => {
+          console.log('✅ Withdrawal request saved successfully');
+          
+          // Also save to user's withdrawal history for tracking
+          return firebase.database().ref('users/' + user.uid + '/withdrawalRequests/' + withdrawalId).set({
+            amount: amount,
+            method: method,
+            accountNumber: number,
+            status: 'pending',
+            requestDate: new Date().toISOString(),
+            withdrawalId: withdrawalId
+          });
+        })
+        .then(() => {
+          console.log('✅ User withdrawal history updated');
+          
+          // Show success message
+          showAlert('✅ Withdrawal request submitted successfully! Admin will process within 24 hours.', 'success');
+          
+          // Hide form and show message
+          withdrawForm.style.display = 'none';
+          withdrawMessage.style.display = 'block';
+          withdrawMessage.innerHTML = `
+            <div style="text-align: center; padding: 20px; background: #d4edda; border: 1px solid #c3e6cb; border-radius: 8px; color: #155724;">
+              <h3 style="margin: 0 0 10px 0;">✅ Withdrawal Request Submitted</h3>
+              <p style="margin: 0 0 10px 0;"><strong>Request ID:</strong> ${withdrawalId}</p>
+              <p style="margin: 0 0 10px 0;"><strong>Amount:</strong> ${amount} BDT</p>
+              <p style="margin: 0 0 10px 0;"><strong>Method:</strong> ${method}</p>
+              <p style="margin: 0 0 10px 0;"><strong>Account:</strong> ${number}</p>
+              <p style="margin: 0; font-size: 14px;">⏳ Admin will review and process your request within 24 hours.</p>
+              <p style="margin: 10px 0 0 0; font-size: 12px; color: #666;">💡 Your balance will be updated after admin approval.</p>
+            </div>
+          `;
+          
+          // Reset form
+          document.getElementById('withdrawAmount').value = '';
+          document.getElementById('withdrawMethod').value = '';
+          document.getElementById('withdrawNumber').value = '';
+          
+        })
+        .catch((error) => {
+          console.error('❌ Withdrawal request failed:', error);
+          console.error('Error details:', error.code, error.message);
+          
+          let errorMessage = 'Withdrawal request failed. ';
+          if (error.code === 'PERMISSION_DENIED') {
+            errorMessage += 'Unable to save request. Please try again or contact support.';
+          } else {
+            errorMessage += 'Please try again. Error: ' + error.message;
+          }
+          
+          showAlert('❌ ' + errorMessage, 'error');
+          
+          // Re-enable button
+          withdrawBtn.disabled = false;
+          withdrawBtn.textContent = '💸 Withdraw';
+          withdrawBtn.style.background = '';
+        });
+    }
+
+    // Setup withdraw button functionality
+    function setupWithdrawButton(balance) {
+      const withdrawBtn = document.getElementById('withdrawBtn');
+      const withdrawAmount = document.getElementById('withdrawAmount');
+      
+      if (withdrawBtn && withdrawAmount) {
+        console.log('🔧 Setting up withdraw button functionality...');
+        
+        // Remove existing event listeners by cloning elements
+        const newWithdrawBtn = withdrawBtn.cloneNode(true);
+        withdrawBtn.parentNode.replaceChild(newWithdrawBtn, withdrawBtn);
+        
+        const newWithdrawAmount = withdrawAmount.cloneNode(true);
+        withdrawAmount.parentNode.replaceChild(newWithdrawAmount, withdrawAmount);
+        
+        // Add input validation
+        newWithdrawAmount.addEventListener('input', function() {
+          const requestedAmount = parseFloat(this.value) || 0;
+          if (requestedAmount > balance) {
+            newWithdrawBtn.disabled = true;
+            newWithdrawBtn.textContent = '❌ Insufficient Balance';
+            newWithdrawBtn.style.background = '#dc3545';
+          } else if (requestedAmount < 110) {
+            newWithdrawBtn.disabled = true;
+            newWithdrawBtn.textContent = '⚠️ Minimum 110 BDT';
+            newWithdrawBtn.style.background = '#ffc107';
+          } else {
+            newWithdrawBtn.disabled = false;
+            newWithdrawBtn.textContent = '💸 Withdraw';
+            newWithdrawBtn.style.background = '';
+          }
+        });
+        
+        // Add withdraw button click event handler
+        newWithdrawBtn.addEventListener('click', function(e) {
+          e.preventDefault();
+          console.log('🖱️ Withdraw button clicked!');
+          
+          const amount = parseFloat(newWithdrawAmount.value) || 0;
+          const method = document.getElementById('withdrawMethod').value;
+          const number = document.getElementById('withdrawNumber').value.trim();
+          
+          console.log('📝 Form data:', { amount, method, number, balance });
+          
+          // Validation
+          if (amount < 110) {
+            showAlert('⚠️ Minimum withdrawal amount is 110 BDT', 'error');
+            return;
+          }
+          
+          if (amount > balance) {
+            showAlert('❌ Insufficient balance', 'error');
+            return;
+          }
+          
+          if (!method) {
+            showAlert('⚠️ Please select a withdrawal method', 'error');
+            return;
+          }
+          
+          if (!number) {
+            showAlert('⚠️ Please enter your account number', 'error');
+            return;
+          }
+          
+          // Disable button during processing
+          newWithdrawBtn.disabled = true;
+          newWithdrawBtn.textContent = '⏳ Processing...';
+          
+          // Process withdrawal
+          processWithdrawal(currentUser, amount, method, number, balance);
+        });
+        
+        console.log('✅ Withdraw button setup complete');
+      }
+    }
+
+    // Real-time balance update for withdraw page
+    document.addEventListener('DOMContentLoaded', function() {
+      console.log('💰 Withdraw page: Setting up real-time balance updates...');
+      
+      firebase.auth().onAuthStateChanged(function(user) {
+        if (user) {
+          currentUser = user;
+          console.log('✅ User authenticated:', user.email);
+          
+          // Fetch balance in real-time
+          firebase.database().ref('users/' + user.uid).on('value', (snapshot) => {
+            const userData = snapshot.val();
+            if (userData) {
+              currentUserData = userData;
+              const balance = userData.balance || 0;
+              currentBalance = balance;
+              const withdrawBalanceAmount = document.getElementById('withdrawBalanceAmount');
+              
+              if (withdrawBalanceAmount) {
+                withdrawBalanceAmount.textContent = `${balance.toFixed(2)} BDT`;
+                console.log('💰 Withdraw page balance updated:', balance);
+                
+                // Update balance display style based on amount
+                if (balance >= 110) {
+                  withdrawBalanceAmount.style.color = '#28a745';
+                } else {
+                  withdrawBalanceAmount.style.color = '#dc3545';
+                }
+              }
+              
+              // Update all elements with data-balance-display attribute
+              const allBalanceElements = document.querySelectorAll('[data-balance-display]');
+              allBalanceElements.forEach(element => {
+                element.textContent = `${balance.toFixed(2)} BDT`;
+              });
+              
+              // Setup withdraw button functionality
+              setupWithdrawButton(balance);
+            }
+          });
+
+          // Fetch and display total withdrawn amount in real-time
+          firebase.database().ref('withdrawals').orderByChild('userId').equalTo(user.uid).on('value', (withdrawalsSnapshot) => {
+            let totalWithdrawn = 0;
+            withdrawalsSnapshot.forEach(childSnapshot => {
+              const withdrawal = childSnapshot.val();
+              if (withdrawal.status === 'approved') {
+                totalWithdrawn += parseFloat(withdrawal.amount);
+              }
+            });
+            const totalWithdrawnAmountEl = document.getElementById('totalWithdrawnAmount');
+            if (totalWithdrawnAmountEl) {
+              totalWithdrawnAmountEl.textContent = `${totalWithdrawn.toFixed(2)} BDT`;
+            }
+          });
+        } else {
+          console.log('❌ No user found, redirecting to login...');
+          window.location.href = 'login.html';
+        }
+      });
+
+      // Setup logout buttons
+      const logoutButtons = document.querySelectorAll('.logout, .logout-btn');
+      logoutButtons.forEach(button => {
+        button.addEventListener('click', (event) => {
+          event.preventDefault();
+          firebase.auth().signOut().then(() => {
+            window.location.href = 'login.html';
+          }).catch((error) => {
+            console.error('Sign out error', error);
+          });
+        });
+      });
+    });
+  </script>
+</body>
+</html>

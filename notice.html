@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EarnWalk - Notice Board</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+  <script src="firebase-config.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Noto Sans Bengali', 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #ff2fbf, #8e2de2);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .notice-container {
+      width: 100%;
+      max-width: 500px;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+      overflow: hidden;
+      margin: 20px auto;
+    }
+    
+    .notice-header {
+      background: linear-gradient(135deg, #ff2fbf, #8e2de2);
+      color: white;
+      padding: 18px;
+      text-align: center;
+      font-size: 20px;
+      font-weight: 600;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .notice-header::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+      animation: shimmer 3s ease-in-out infinite;
+    }
+
+    @keyframes shimmer {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(180deg); }
+    }
+
+    .notice-header h1 {
+      position: relative;
+      z-index: 1;
+      margin: 0;
+      font-size: 20px;
+    }
+    
+    .notice-content {
+      padding: 25px;
+    }
+    
+    .notice-item {
+      background: linear-gradient(135deg, #f8f9fa, #ffffff);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 15px;
+      border: 1px solid #e9ecef;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    }
+
+    .notice-item::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 5px;
+      height: 100%;
+      background: linear-gradient(135deg, #ff2fbf, #8e2de2);
+    }
+
+    .notice-item:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+      border-color: #ff2fbf;
+    }
+    
+    .notice-item p {
+      margin: 0;
+      color: #2c3e50;
+      line-height: 1.7;
+      font-size: 14px;
+      font-weight: 400;
+    }
+
+    .notice-item strong {
+      color: #ff2fbf;
+      font-weight: 600;
+    }
+    
+    .notice-warning {
+      background: linear-gradient(135deg, #fff3cd, #ffeaa7);
+      border: 1px solid #ffc107;
+    }
+
+    .notice-warning::before {
+      background: linear-gradient(135deg, #ffc107, #ffb300);
+    }
+    
+    .notice-warning p {
+      color: #856404;
+      font-weight: 500;
+    }
+
+    .notice-warning strong {
+      color: #b8860b;
+    }
+
+    .rule-number {
+      display: inline-block;
+      width: 28px;
+      height: 28px;
+      background: linear-gradient(135deg, #ff2fbf, #8e2de2);
+      color: white;
+      border-radius: 50%;
+      text-align: center;
+      line-height: 28px;
+      font-weight: bold;
+      margin-right: 12px;
+      font-size: 13px;
+    }
+
+    .rule-content {
+      display: inline-block;
+      vertical-align: top;
+      width: calc(100% - 42px);
+    }
+    
+    .back-btn {
+      background: linear-gradient(135deg, #ff2fbf, #8e2de2);
+      color: white;
+      border: none;
+      padding: 12px 30px;
+      border-radius: 25px;
+      cursor: pointer;
+      margin: 25px auto 0;
+      display: block;
+      font-weight: 600;
+      font-size: 16px;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      text-align: center;
+      width: fit-content;
+      box-shadow: 0 4px 15px rgba(255, 47, 191, 0.3);
+    }
+    
+    .back-btn:hover {
+      background: linear-gradient(135deg, #ff2fbf, #8e2de2);
+      opacity: 0.9;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(255, 47, 191, 0.4);
+    }
+
+    .back-btn:active {
+      transform: translateY(0);
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 768px) {
+      .notice-container {
+        margin: 10px;
+        border-radius: 15px;
+      }
+
+      .notice-content {
+        padding: 20px;
+      }
+
+      .notice-header {
+        padding: 15px;
+        font-size: 18px;
+      }
+
+      .notice-header h1 {
+        font-size: 18px;
+      }
+
+      .notice-item {
+        padding: 15px;
+      }
+
+      .notice-item p {
+        font-size: 13px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 10px;
+      }
+
+      .notice-header {
+        font-size: 16px;
+        padding: 12px;
+      }
+
+      .notice-header h1 {
+        font-size: 16px;
+      }
+
+      .notice-item p {
+        font-size: 12px;
+      }
+
+      .rule-number {
+        width: 24px;
+        height: 24px;
+        line-height: 24px;
+        font-size: 11px;
+        margin-right: 10px;
+      }
+
+      .rule-content {
+        width: calc(100% - 36px);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="notice-container">
+    <div class="notice-header">
+      <h1>📢 Notice Board</h1>
+    </div>
+    <div class="notice-content">
+      <div class="notice-item notice-warning">
+        <p><strong>⚠️ গুরুত্বপূর্ণ নোটিশ:</strong> নিচের সকল নিয়ম মেনে চলুন, অন্যথায় আপনাকে ট্রেনিং গ্রুপ থেকে সরিয়ে দেওয়া হবে এবং আপনার আইডি সাসপেন্ড করা হবে....!!❌</p>
+      </div>
+      
+      <div class="notice-item">
+        <span class="rule-number">১</span>
+        <div class="rule-content">
+          <p>অ্যাডমিনদের সাথে অবশ্যই স্যার/ম্যাডাম বলে সম্বোধন করতে হবে। অ্যাডমিনদের সাথে দুর্ব্যবহার করলে গ্রুপ থেকে সরিয়ে দেওয়া হবে।</p>
+        </div>
+      </div>
+      
+      <div class="notice-item">
+        <span class="rule-number">২</span>
+        <div class="rule-content">
+          <p>এই গ্রুপের কোনো সদস্যকে ব্যক্তিগত মেসেজ পাঠাবেন না। পাঠালে আপনাকে গ্রুপ থেকে সরিয়ে দেওয়া হবে।</p>
+        </div>
+      </div>
+      
+      <div class="notice-item">
+        <span class="rule-number">৩</span>
+        <div class="rule-content">
+          <p>ট্রেইনার অ্যাডমিনকে কখনো এই ধরনের মেসেজ পাঠাবেন না: হাই, হ্যালো, হলো, অ্যাডমিন আছেন, আপনি কি আছেন ভাইয়া। এই ধরনের মেসেজ নিষিদ্ধ।</p>
+        </div>
+      </div>
+      
+      <div class="notice-item">
+        <span class="rule-number">৪</span>
+        <div class="rule-content">
+          <p>আপনাদের দেওয়া ভিডিওগুলো মনোযোগ সহকারে দেখুন। কোনো সমস্যা হলে স্ক্রিনশট সহ অ্যাডমিনদের জানান। গ্রুপে অপ্রয়োজনীয় কথা বলবেন না।</p>
+        </div>
+      </div>
+      
+      <div class="notice-item">
+        <span class="rule-number">৫</span>
+        <div class="rule-content">
+          <p>আমাদের সাইটের কাজ ছাড়া অন্য কোনো সাইটের কাজের কথা বললে বা কোনো সদস্যকে অন্য কাজের অফার দিলে আপনার আইডি সাসপেন্ড করা হবে।</p>
+        </div>
+      </div>
+      
+      <div class="notice-item">
+        <span class="rule-number">৬</span>
+        <div class="rule-content">
+          <p>গ্রুপে শুধুমাত্র ���াজ সংক্রান্ত প্রশ্ন করুন। ব্যক্তিগত বা অপ্রাসঙ্গিক কোনো কথা বলবেন না।</p>
+        </div>
+      </div>
+
+      <div class="notice-item">
+        <span class="rule-number">৭</span>
+        <div class="rule-content">
+          <p>কাজের সময় ধৈর্য রাখুন এবং নির্দেশনা অনুসরণ করুন। তাড়াহুড়ো করে ভুল করবেন না।</p>
+        </div>
+      </div>
+
+      <div class="notice-item">
+        <span class="rule-number">৮</span>
+        <div class="rule-content">
+          <p>অন্য সদস্যদের সাথে সম্মানজনক আচরণ করুন। কোনো ধরনের অশালীন বা আপত্তিকর ভাষা ব্যবহার করবেন না।</p>
+        </div>
+      </div>
+      
+      <div class="notice-item notice-warning">
+        <p><strong>📋 চূড়ান্ত কথা:</strong> সবাই উপরের সকল নিয়ম মেনে চলবেন। ধন্যবাদ*</p>
+      </div>
+      
+      <a href="dashboard.html" class="back-btn">ড্যাশবোর্ডে ফিরে যান</a>
+    </div>
+  </div>
+  
+</body>
+</html>

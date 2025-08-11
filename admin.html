@@ -1,0 +1,2567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Op.io - Admin Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="referral-system.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(to right, #ff2fbf, #8e2de2);
+      min-height: 100vh;
+      color: #333;
+    }
+
+    .admin-container {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 280px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+      border-right: 1px solid rgba(255, 255, 255, 0.2);
+      position: fixed;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 1000;
+      transition: transform 0.3s ease;
+    }
+
+    .sidebar-header {
+      padding: 2rem 1.5rem;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+      text-align: center;
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #ff2fbf;
+      margin-bottom: 0.5rem;
+    }
+
+    .admin-badge {
+      background: linear-gradient(to right, #ff2fbf, #8e2de2);
+      color: white;
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+
+    .nav-menu {
+      padding: 1rem 0;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      padding: 0.75rem 1.5rem;
+      color: #64748b;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      cursor: pointer;
+      border-left: 3px solid transparent;
+      user-select: none;
+    }
+
+    .nav-item:hover {
+      background: rgba(255, 47, 191, 0.1);
+      color: #ff2fbf;
+      border-left-color: #ff2fbf;
+    }
+
+    .nav-item.active {
+      background: rgba(255, 47, 191, 0.15);
+      color: #ff2fbf;
+      border-left-color: #ff2fbf;
+      font-weight: 500;
+    }
+
+    .nav-item i {
+      width: 20px;
+      margin-right: 0.75rem;
+      font-size: 1rem;
+    }
+
+    .real-time-indicator {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background: #10b981;
+      border-radius: 50%;
+      margin-left: auto;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    /* Main Content */
+    .main-content {
+      flex: 1;
+      margin-left: 280px;
+      padding: 2rem;
+      transition: margin-left 0.3s ease;
+    }
+
+    .top-bar {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 16px;
+      padding: 1rem 1.5rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .page-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: #1e293b;
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .refresh-btn, .logout-btn {
+      padding: 0.5rem 1rem;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      white-space: nowrap;
+    }
+
+    .refresh-btn {
+      background: linear-gradient(to right, #ff2fbf, #8e2de2);
+      color: white;
+    }
+
+    .refresh-btn:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+
+    .logout-btn {
+      background: #ef4444;
+      color: white;
+    }
+
+    .logout-btn:hover {
+      background: #dc2626;
+      transform: translateY(-1px);
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      color: #ff2fbf;
+      cursor: pointer;
+      padding: 0.5rem;
+      border-radius: 8px;
+      transition: background 0.3s ease;
+    }
+
+    .mobile-menu-btn:hover {
+      background: rgba(255, 47, 191, 0.1);
+    }
+
+    /* Stats Cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+    }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(to right, #ff2fbf, #8e2de2);
+    }
+
+    .stat-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .stat-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      color: white;
+    }
+
+    .stat-icon.users { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+    .stat-icon.pending { background: linear-gradient(135deg, #f59e0b, #d97706); }
+    .stat-icon.approved { background: linear-gradient(135deg, #10b981, #059669); }
+    .stat-icon.withdrawals { background: linear-gradient(135deg, #8b5cf6, #7c3aed); }
+    .stat-icon.screenshots { background: linear-gradient(135deg, #ef4444, #dc2626); }
+    .stat-icon.blocked { background: linear-gradient(135deg, #4b5563, #1f2937); }
+
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 0.25rem;
+      transition: all 0.3s ease;
+    }
+
+    .stat-value.updating {
+      color: #ff2fbf;
+      transform: scale(1.1);
+    }
+
+    .stat-label {
+      color: #64748b;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    .last-updated {
+      font-size: 0.7rem;
+      color: #9ca3af;
+      text-align: center;
+      margin-top: 0.5rem;
+    }
+
+    /* Content Sections */
+    .content-section {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .content-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .content-card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      overflow: hidden;
+    }
+
+    .content-header {
+      padding: 1.5rem;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .content-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: #1e293b;
+    }
+
+    .content-body {
+      padding: 1.5rem;
+      max-height: 600px;
+      overflow-y: auto;
+    }
+
+    /* User/Item Lists */
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .item-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 1rem;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .item-card:hover {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+      transform: translateX(4px);
+    }
+
+    .item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .item-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .item-name {
+      font-weight: 600;
+      color: #1e293b;
+    }
+
+    .item-email {
+      color: #64748b;
+      font-size: 0.875rem;
+    }
+
+    .item-meta {
+      display: flex;
+      gap: 1rem;
+      font-size: 0.875rem;
+      color: #64748b;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+
+    .item-meta span {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      white-space: nowrap;
+    }
+
+    .status-badge {
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .status-pending {
+      background: rgba(245, 158, 11, 0.1);
+      color: #d97706;
+    }
+
+    .status-approved {
+      background: rgba(16, 185, 129, 0.1);
+      color: #059669;
+    }
+
+    .status-rejected {
+      background: rgba(239, 68, 68, 0.1);
+      color: #dc2626;
+    }
+
+    .status-blocked {
+      background: rgba(100, 116, 139, 0.1);
+      color: #475569;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 0.5rem 1rem;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      white-space: nowrap;
+      flex: 1;
+      justify-content: center;
+      min-width: 100px;
+    }
+
+    .btn-approve {
+      background: #10b981;
+      color: white;
+    }
+
+    .btn-approve:hover {
+      background: #059669;
+    }
+
+    .btn-reject {
+      background: #ef4444;
+      color: white;
+    }
+
+    .btn-reject:hover {
+      background: #dc2626;
+    }
+
+    .btn-block {
+        background: #475569;
+        color: white;
+    }
+
+    .btn-block:hover {
+        background: #334155;
+    }
+
+    .btn-view {
+      background: linear-gradient(to right, #ff2fbf, #8e2de2);
+      color: white;
+    }
+
+    .btn-view:hover {
+      opacity: 0.9;
+    }
+
+    /* Loading States */
+    .loading {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem;
+      color: #64748b;
+    }
+
+    .loading i {
+      animation: spin 1s linear infinite;
+      margin-right: 0.5rem;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Empty States */
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: #64748b;
+    }
+
+    .empty-state i {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      opacity: 0.5;
+    }
+
+    /* Notification Toast */
+    .toast {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 12px;
+      padding: 1rem 1.5rem;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+      border-left: 4px solid #10b981;
+      z-index: 10000;
+      animation: slideInRight 0.3s ease;
+      max-width: 300px;
+    }
+
+    @keyframes slideInRight {
+      from {
+        transform: translateX(100%);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+    /* Overlay for mobile sidebar */
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 999;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 1024px) {
+      .sidebar {
+        width: 260px;
+      }
+      
+      .main-content {
+        margin-left: 260px;
+        padding: 1.5rem;
+      }
+      
+      .stats-grid {
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 1rem;
+      }
+      
+      .stat-card {
+        padding: 1.25rem;
+      }
+      
+      .stat-value {
+        font-size: 1.75rem;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        width: 280px;
+        transform: translateX(-100%);
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .sidebar-overlay.active {
+        display: block;
+      }
+
+      .main-content {
+        margin-left: 0;
+        padding: 1rem;
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+
+      .mobile-menu-btn {
+        display: block;
+      }
+
+      .top-bar {
+        padding: 1rem;
+        margin-bottom: 1rem;
+      }
+
+      .page-title {
+        font-size: 1.25rem;
+      }
+
+      .top-actions {
+        gap: 0.5rem;
+      }
+
+      .refresh-btn, .logout-btn {
+        padding: 0.5rem 0.75rem;
+        font-size: 0.875rem;
+        min-width: 80px;
+      }
+
+      .item-meta {
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+
+      .action-buttons {
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+
+      .btn {
+        width: 100%;
+        justify-content: center;
+        padding: 0.75rem 1rem;
+        min-width: auto;
+      }
+
+      .content-header {
+        padding: 1rem;
+      }
+
+      .content-title {
+        font-size: 1.125rem;
+      }
+
+      .content-body {
+        padding: 1rem;
+        max-height: 500px;
+      }
+
+      .item-card {
+        padding: 1rem;
+      }
+
+      .item-header {
+        margin-bottom: 1rem;
+      }
+
+      .status-badge {
+        order: -1;
+        align-self: flex-start;
+      }
+
+      .stat-card {
+        padding: 1rem;
+      }
+
+      .stat-value {
+        font-size: 1.5rem;
+      }
+
+      .stat-icon {
+        width: 40px;
+        height: 40px;
+        font-size: 1rem;
+      }
+
+      .last-updated {
+        font-size: 0.65rem;
+      }
+
+      .toast {
+        right: 10px;
+        left: 10px;
+        max-width: none;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .main-content {
+        padding: 0.75rem;
+      }
+
+      .top-bar {
+        padding: 0.75rem;
+        margin-bottom: 0.75rem;
+      }
+
+      .page-title {
+        font-size: 1.125rem;
+      }
+
+      .refresh-btn, .logout-btn {
+        padding: 0.5rem;
+        font-size: 0.8rem;
+        min-width: 70px;
+      }
+
+      .refresh-btn .btn-text, .logout-btn .btn-text {
+        display: none;
+      }
+
+      .stats-grid {
+        gap: 0.75rem;
+      }
+
+      .stat-card {
+        padding: 0.875rem;
+      }
+
+      .stat-value {
+        font-size: 1.375rem;
+      }
+
+      .stat-label {
+        font-size: 0.8rem;
+      }
+
+      .content-header {
+        padding: 0.75rem;
+      }
+
+      .content-title {
+        font-size: 1rem;
+      }
+
+      .content-body {
+        padding: 0.75rem;
+        max-height: 400px;
+      }
+
+      .item-card {
+        padding: 0.875rem;
+      }
+
+      .item-name {
+        font-size: 0.9rem;
+      }
+
+      .item-email {
+        font-size: 0.8rem;
+      }
+
+      .item-meta {
+        font-size: 0.8rem;
+      }
+
+      .btn {
+        padding: 0.625rem 0.75rem;
+        font-size: 0.8rem;
+      }
+
+      .sidebar {
+        width: 100%;
+      }
+
+      .nav-item {
+        padding: 1rem 1.5rem;
+        font-size: 0.9rem;
+      }
+
+      .logo {
+        font-size: 1.25rem;
+      }
+
+      .admin-badge {
+        font-size: 0.7rem;
+        padding: 0.2rem 0.6rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sidebar overlay for mobile -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <div class="admin-container">
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <i class="fas fa-coins"></i> Op.io
+        </div>
+        <div class="admin-badge">Admin Panel</div>
+      </div>
+      
+      <nav class="nav-menu">
+        <a class="nav-item active" onclick="switchSection('dashboard')" data-section="dashboard">
+          <i class="fas fa-tachometer-alt"></i>
+          <span>Dashboard</span>
+          <div class="real-time-indicator"></div>
+        </a>
+        <a class="nav-item" onclick="switchSection('pending')" data-section="pending">
+          <i class="fas fa-user-clock"></i>
+          <span>Pending Users</span>
+        </a>
+        <a class="nav-item" onclick="switchSection('approved')" data-section="approved">
+          <i class="fas fa-user-check"></i>
+          <span>Approved Users</span>
+        </a>
+        <a class="nav-item" onclick="switchSection('rejected')" data-section="rejected">
+          <i class="fas fa-user-times"></i>
+          <span>Rejected Users</span>
+        </a>
+        <a class="nav-item" onclick="switchSection('all')" data-section="all">
+          <i class="fas fa-users"></i>
+          <span>All Users</span>
+        </a>
+        <a class="nav-item" onclick="switchSection('blocked')" data-section="blocked">
+          <i class="fas fa-user-slash"></i>
+          <span>Blocked Users</span>
+        </a>
+        <a class="nav-item" onclick="switchSection('withdrawals')" data-section="withdrawals">
+          <i class="fas fa-hand-holding-usd"></i>
+          <span>Withdrawals</span>
+        </a>
+        <a class="nav-item" onclick="switchSection('deposits')" data-section="deposits">
+          <i class="fas fa-money-bill-wave"></i>
+          <span>Pending Deposits</span>
+        </a>
+        <a class="nav-item" onclick="switchSection('screenshots-pending')" data-section="screenshots-pending">
+            <i class="fas fa-image"></i>
+            <span>Pending Screenshots</span>
+        </a>
+        <a class="nav-item" onclick="switchSection('screenshots-all')" data-section="screenshots-all">
+            <i class="fas fa-images"></i>
+            <span>All Screenshots</span>
+        </a>
+        </nav>
+      <a href="dashboard.html" class="nav-item">
+        <i class="fas fa-user"></i>
+        <span>User Dashboard</span>
+      </a>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <!-- Top Bar -->
+      <div class="top-bar">
+        <button class="mobile-menu-btn" id="mobileMenuBtn">
+          <i class="fas fa-bars"></i>
+        </button>
+        <h1 class="page-title" id="pageTitle">Dashboard</h1>
+        <div class="top-actions">
+          <button class="refresh-btn" onclick="refreshData()">
+            <i class="fas fa-sync-alt"></i>
+            <span class="btn-text">Refresh</span>
+          </button>
+          <a href="admin-login.html" class="logout-btn" onclick="logout()">
+            <i class="fas fa-sign-out-alt"></i>
+            <span class="btn-text">Logout</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Dashboard Section -->
+      <div class="content-section active" id="dashboardSection">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-header">
+              <div class="stat-icon users">
+                <i class="fas fa-users"></i>
+              </div>
+            </div>
+            <div class="stat-value" id="totalUsers">0</div>
+            <div class="stat-label">Total Users</div>
+            <div class="last-updated" id="totalUsersUpdated">Waiting for data...</div>
+          </div>
+          
+          <div class="stat-card">
+            <div class="stat-header">
+              <div class="stat-icon pending">
+                <i class="fas fa-clock"></i>
+              </div>
+            </div>
+            <div class="stat-value" id="pendingUsers">0</div>
+            <div class="stat-label">Pending Users</div>
+            <div class="last-updated" id="pendingUsersUpdated">Waiting for data...</div>
+          </div>
+          
+          <div class="stat-card">
+            <div class="stat-header">
+              <div class="stat-icon approved">
+                <i class="fas fa-check-circle"></i>
+              </div>
+            </div>
+            <div class="stat-value" id="approvedUsers">0</div>
+            <div class="stat-label">Approved Users</div>
+            <div class="last-updated" id="approvedUsersUpdated">Waiting for data...</div>
+          </div>
+          
+          <div class="stat-card">
+            <div class="stat-header">
+              <div class="stat-icon withdrawals">
+                <i class="fas fa-money-bill-wave"></i>
+              </div>
+            </div>
+            <div class="stat-value" id="pendingWithdrawals">0</div>
+            <div class="stat-label">Pending Withdrawals</div>
+            <div class="last-updated" id="withdrawalsUpdated">Waiting for data...</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-header">
+              <div class="stat-icon pending">
+                <i class="fas fa-dollar-sign"></i>
+              </div>
+            </div>
+            <div class="stat-value" id="pendingDeposits">0</div>
+            <div class="stat-label">Pending Deposits</div>
+            <div class="last-updated" id="depositsUpdated">Waiting for data...</div>
+          </div>
+          
+          <div class="stat-card">
+            <div class="stat-header">
+              <div class="stat-icon screenshots">
+                <i class="fas fa-image"></i>
+              </div>
+            </div>
+            <div class="stat-value" id="pendingScreenshots">0</div>
+            <div class="stat-label">Pending Screenshots</div>
+            <div class="last-updated" id="screenshotsUpdated">Waiting for data...</div>
+          </div>
+            
+          <div class="stat-card">
+              <div class="stat-header">
+                <div class="stat-icon blocked">
+                  <i class="fas fa-user-slash"></i>
+                </div>
+              </div>
+              <div class="stat-value" id="blockedUsers">0</div>
+              <div class="stat-label">Blocked Users</div>
+              <div class="last-updated" id="blockedUsersUpdated">Waiting for data...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pending Users Section -->
+      <div class="content-section" id="pendingSection">
+        <div class="content-card">
+          <div class="content-header">
+            <h2 class="content-title">Pending User Approvals</h2>
+          </div>
+          <div class="content-body">
+            <div class="loading" id="pendingLoading">
+              <i class="fas fa-spinner"></i>
+              Loading pending users from Firebase...
+            </div>
+            <div class="item-list" id="pendingList"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Approved Users Section -->
+      <div class="content-section" id="approvedSection">
+        <div class="content-card">
+          <div class="content-header">
+            <h2 class="content-title">Approved Users</h2>
+            <div class="search-container" style="margin-left: auto; display: flex; gap: 0.5rem;">
+                <input type="text" id="approvedUserSearchInput" placeholder="Search by User ID..." style="padding: 0.5rem; border-radius: 8px; border: 1px solid #e2e8f0; min-width: 200px;">
+                <button id="approvedUserSearchBtn" style="padding: 0.5rem 1rem; border: none; border-radius: 8px; background: linear-gradient(to right, #ff2fbf, #8e2de2); color: white; cursor: pointer;"><i class="fas fa-search"></i></button>
+            </div>
+          </div>
+          <div class="content-body">
+            <div id="approvedUserSearchResults"></div>
+            <div class="loading" id="approvedLoading">
+              <i class="fas fa-spinner"></i>
+              Loading approved users from Firebase...
+            </div>
+            <div class="item-list" id="approvedList"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rejected Users Section -->
+      <div class="content-section" id="rejectedSection">
+        <div class="content-card">
+          <div class="content-header">
+            <h2 class="content-title">Rejected Users</h2>
+          </div>
+          <div class="content-body">
+            <div class="loading" id="rejectedLoading">
+              <i class="fas fa-spinner"></i>
+              Loading rejected users from Firebase...
+            </div>
+            <div class="item-list" id="rejectedList"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- All Users Section -->
+      <div class="content-section" id="allSection">
+        <div class="content-card">
+          <div class="content-header">
+            <h2 class="content-title">All Users</h2>
+          </div>
+          <div class="content-body">
+            <div class="loading" id="allLoading">
+              <i class="fas fa-spinner"></i>
+              Loading all users from Firebase...
+            </div>
+            <div class="item-list" id="allList"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Blocked Users Section -->
+      <div class="content-section" id="blockedSection">
+        <div class="content-card">
+          <div class="content-header">
+            <h2 class="content-title">Blocked Users</h2>
+          </div>
+          <div class="content-body">
+            <div class="loading" id="blockedLoading">
+              <i class="fas fa-spinner"></i>
+              Loading blocked users from Firebase...
+            </div>
+            <div class="item-list" id="blockedList"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Withdrawals Section -->
+      <div class="content-section" id="withdrawalsSection">
+        <div class="content-card">
+          <div class="content-header">
+            <h2 class="content-title">Withdrawal Requests</h2>
+          </div>
+          <div class="content-body">
+            <div class="loading" id="withdrawalsLoading">
+              <i class="fas fa-spinner"></i>
+              Loading withdrawals from Firebase...
+            </div>
+            <div class="item-list" id="withdrawalsList"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pending Screenshots Section -->
+      <div class="content-section" id="screenshots-pendingSection">
+        <div class="content-card">
+          <div class="content-header">
+            <h2 class="content-title">Pending Screenshots</h2>
+          </div>
+          <div class="content-body">
+            <div class="loading" id="screenshotsPendingLoading">
+              <i class="fas fa-spinner"></i>
+              Loading pending screenshots from Firebase...
+            </div>
+            <div class="item-list" id="screenshotsPendingList"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- All Screenshots Section -->
+      <div class="content-section" id="screenshots-allSection">
+        <div class="content-card">
+          <div class="content-header">
+            <h2 class="content-title">All Screenshots</h2>
+          </div>
+          <div class="content-body">
+            <div class="loading" id="screenshotsAllLoading">
+              <i class="fas fa-spinner"></i>
+              Loading all screenshots from Firebase...
+            </div>
+            <div class="item-list" id="screenshotsAllList"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pending Deposits Section -->
+      <div class="content-section" id="depositsSection">
+        <div class="content-card">
+          <div class="content-header">
+            <h2 class="content-title">Pending Deposit Requests</h2>
+          </div>
+          <div class="content-body">
+            <div class="loading" id="depositsLoading">
+              <i class="fas fa-spinner"></i>
+              Loading pending deposits from Firebase...
+            </div>
+            <div class="item-list" id="depositsList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Global variables
+    let currentUser = null;
+    let realTimeListeners = [];
+    let realtimeData = {
+      users: {},
+      withdrawals: {},
+      screenshots: {},
+      deposits: {}
+    };
+    const adminEmails = ['admin@earnwalk.com', 'dev123@gmail.com', 'superadmin@earnwalk.com', 'easyearnplatfrom@gmail.com'];
+
+    // Initialize admin panel
+    document.addEventListener('DOMContentLoaded', function() {
+      console.log('🚀 Admin panel initializing...');
+      initializeAdminPanel();
+      setupMobileMenu();
+    });
+
+    // Check authentication and initialize
+    function initializeAdminPanel() {
+      const adminLoggedIn = localStorage.getItem('adminLoggedIn');
+      const adminEmail = localStorage.getItem('adminEmail');
+      
+      console.log('🔐 Checking admin session:', adminLoggedIn, adminEmail);
+      
+      // Always check Firebase auth first for proper authentication
+      if (typeof firebase !== 'undefined' && firebase.auth) {
+        firebase.auth().onAuthStateChanged(function(user) {
+          if (!user) {
+            console.log('❌ No authenticated user found, redirecting...');
+            localStorage.removeItem('adminLoggedIn');
+            localStorage.removeItem('adminEmail');
+            window.location.href = 'admin-login.html';
+            return;
+          }
+          
+          if (!adminEmails.includes(user.email)) {
+            console.log('❌ User not authorized as admin:', user.email);
+            firebase.auth().signOut();
+            localStorage.removeItem('adminLoggedIn');
+            localStorage.removeItem('adminEmail');
+            window.location.href = 'admin-login.html';
+            return;
+          }
+          
+          console.log('✅ Valid admin user authenticated:', user.email);
+          currentUser = user;
+          localStorage.setItem('adminLoggedIn', 'true');
+          localStorage.setItem('adminEmail', user.email);
+          
+          // Wait a moment for auth to fully establish before setting up listeners
+          setTimeout(() => {
+            setupRealTimeListeners();
+          }, 1000);
+        });
+      } else {
+        console.log('❌ Firebase not available, redirecting to login');
+        window.location.href = 'admin-login.html';
+      }
+    }
+
+    // Setup mobile menu
+    function setupMobileMenu() {
+      const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      const sidebar = document.getElementById('sidebar');
+      const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+      if (mobileMenuBtn) {
+        mobileMenuBtn.addEventListener('click', function() {
+          sidebar.classList.toggle('open');
+          sidebarOverlay.classList.toggle('active');
+        });
+      }
+
+      if (sidebarOverlay) {
+        sidebarOverlay.addEventListener('click', function() {
+          sidebar.classList.remove('open');
+          sidebarOverlay.classList.remove('active');
+        });
+      }
+
+      // Close sidebar when nav item is clicked on mobile
+      document.querySelectorAll('.nav-item').forEach(item => {
+        item.addEventListener('click', function() {
+          if (window.innerWidth <= 768) {
+            sidebar.classList.remove('open');
+            sidebarOverlay.classList.remove('active');
+          }
+        });
+      });
+    }
+
+    // Setup real-time listeners for ONLY Firebase data
+    function setupRealTimeListeners() {
+      console.log('🔥 Setting up Firebase real-time listeners...');
+      
+      if (typeof firebase !== 'undefined' && firebase.database) {
+        try {
+          // Clear existing listeners
+          realTimeListeners.forEach(listener => {
+            if (listener && listener.off) {
+              listener.off();
+            }
+          });
+          realTimeListeners = [];
+
+          // Users listener - REAL-TIME
+          const usersRef = firebase.database().ref('users');
+          usersRef.on('value', (snapshot) => {
+            console.log('📊 Firebase Users data received (real-time):', snapshot.exists());
+            realtimeData.users = snapshot.val() || {};
+            console.log('👥 Users found:', Object.keys(realtimeData.users).length);
+            updateUserStats();
+            const currentSection = document.querySelector('.content-section.active').id;
+            if (['pendingSection', 'approvedSection', 'rejectedSection', 'allSection', 'blockedSection'].includes(currentSection)) {
+              const sectionName = currentSection.replace('Section', '');
+              loadSectionData(sectionName);
+            }
+          }, (error) => {
+            console.error('❌ Firebase users error:', error);
+            if (error.code === 'PERMISSION_DENIED') {
+              console.error('🚫 Permission denied for users data. Check Firebase rules and authentication.');
+              showErrorMessage('Permission denied: Unable to access users data. Please check your admin permissions.');
+            }
+          });
+
+          // Withdrawals listener - REAL-TIME
+          const withdrawalsRef = firebase.database().ref('withdrawals');
+          withdrawalsRef.on('value', (snapshot) => {
+            console.log('💰 Firebase Withdrawals data received (real-time):', snapshot.exists());
+            realtimeData.withdrawals = snapshot.val() || {};
+            console.log('💸 Withdrawals found:', Object.keys(realtimeData.withdrawals).length);
+            updateWithdrawalStats();
+            const currentSection = document.querySelector('.content-section.active').id;
+            if (currentSection === 'withdrawalsSection') {
+              loadSectionData('withdrawals');
+            }
+          }, (error) => {
+            console.error('❌ Firebase withdrawals error:', error);
+          });
+
+          // Screenshots listener - REAL-TIME
+          const screenshotsRef = firebase.database().ref('screenshots');
+          screenshotsRef.on('value', (snapshot) => {
+            console.log('📸 Firebase Screenshots data received (real-time):', snapshot.exists());
+            realtimeData.screenshots = snapshot.val() || {};
+            console.log('📷 Screenshots found:', Object.keys(realtimeData.screenshots).length);
+            updateScreenshotStats();
+            const currentSection = document.querySelector('.content-section.active').id;
+            if (['screenshots-pendingSection', 'screenshots-allSection'].includes(currentSection)) {
+              const sectionName = currentSection.replace('Section', '');
+              loadSectionData(sectionName);
+            }
+          }, (error) => {
+            console.error('❌ Firebase screenshots error:', error);
+          });
+
+          // Deposits listener - REAL-TIME
+          const depositsRef = firebase.database().ref('deposits');
+          depositsRef.on('value', (snapshot) => {
+            console.log('💵 Firebase Deposits data received (real-time):', snapshot.exists());
+            realtimeData.deposits = snapshot.val() || {};
+            console.log('💰 Deposits found:', Object.keys(realtimeData.deposits).length);
+            updateDepositStats();
+            const currentSection = document.querySelector('.content-section.active').id;
+            if (currentSection === 'depositsSection') {
+              loadSectionData('deposits');
+            }
+          }, (error) => {
+            console.error('❌ Firebase deposits error:', error);
+          });
+
+          realTimeListeners = [usersRef, withdrawalsRef, screenshotsRef, depositsRef];
+          console.log('✅ Real-time listeners setup complete');
+          
+        } catch (error) {
+          console.error('❌ Firebase setup error:', error);
+        }
+      } else {
+        console.log('❌ Firebase not available');
+      }
+    }
+
+    // Update user statistics from REAL Firebase data ONLY
+    function updateUserStats() {
+      console.log('📊 Updating user stats from Firebase data...');
+      
+      if (!realtimeData.users || Object.keys(realtimeData.users).length === 0) {
+        updateStatValue('totalUsers', 0);
+        updateStatValue('pendingUsers', 0);
+        updateStatValue('approvedUsers', 0);
+        updateStatValue('blockedUsers', 0);
+        updateLastUpdatedTime('totalUsersUpdated');
+        updateLastUpdatedTime('pendingUsersUpdated');
+        updateLastUpdatedTime('approvedUsersUpdated');
+        updateLastUpdatedTime('blockedUsersUpdated');
+        return;
+      }
+      
+      const users = Object.values(realtimeData.users);
+      const totalUsers = users.length;
+      const pendingUsers = users.filter(u => u.status === 'pending').length;
+      const approvedUsers = users.filter(u => u.status === 'active').length;
+      const blockedUsers = users.filter(u => u.status === 'blocked').length;
+      
+      console.log('📈 Real user stats:', { totalUsers, pendingUsers, approvedUsers, blockedUsers });
+      
+      updateStatValue('totalUsers', totalUsers);
+      updateStatValue('pendingUsers', pendingUsers);
+      updateStatValue('approvedUsers', approvedUsers);
+      updateStatValue('blockedUsers', blockedUsers);
+      
+      updateLastUpdatedTime('totalUsersUpdated');
+      updateLastUpdatedTime('pendingUsersUpdated');
+      updateLastUpdatedTime('approvedUsersUpdated');
+      updateLastUpdatedTime('blockedUsersUpdated');
+    }
+
+    // Update withdrawal statistics from REAL Firebase data ONLY
+    function updateWithdrawalStats() {
+      console.log('💰 Updating withdrawal stats from Firebase data...');
+      
+      if (!realtimeData.withdrawals || Object.keys(realtimeData.withdrawals).length === 0) {
+        updateStatValue('pendingWithdrawals', 0);
+        updateLastUpdatedTime('withdrawalsUpdated');
+        return;
+      }
+      
+      const withdrawals = Object.values(realtimeData.withdrawals);
+      const pendingWithdrawals = withdrawals.filter(w => w.status === 'pending').length;
+      
+      console.log('💸 Real withdrawal stats:', { total: withdrawals.length, pending: pendingWithdrawals });
+      
+      updateStatValue('pendingWithdrawals', pendingWithdrawals);
+      updateLastUpdatedTime('withdrawalsUpdated');
+    }
+
+    // Update screenshot statistics from REAL Firebase data ONLY
+    function updateScreenshotStats() {
+      console.log('📸 Updating screenshot stats from Firebase data...');
+      
+      if (!realtimeData.screenshots || Object.keys(realtimeData.screenshots).length === 0) {
+        updateStatValue('pendingScreenshots', 0);
+        updateLastUpdatedTime('screenshotsUpdated');
+        return;
+      }
+      
+      const screenshots = Object.values(realtimeData.screenshots);
+      const pendingScreenshots = screenshots.filter(s => s.status === 'pending').length;
+      
+      console.log('📷 Real screenshot stats:', { total: screenshots.length, pending: pendingScreenshots });
+      
+      updateStatValue('pendingScreenshots', pendingScreenshots);
+      updateLastUpdatedTime('screenshotsUpdated');
+    }
+
+    // Update deposit statistics from REAL Firebase data ONLY
+    function updateDepositStats() {
+      console.log('💵 Updating deposit stats from Firebase data...');
+      
+      if (!realtimeData.deposits || Object.keys(realtimeData.deposits).length === 0) {
+        updateStatValue('pendingDeposits', 0);
+        updateLastUpdatedTime('depositsUpdated');
+        return;
+      }
+      
+      const deposits = Object.values(realtimeData.deposits);
+      const pendingDeposits = deposits.filter(d => d.status === 'pending').length;
+      
+      console.log('💵 Real deposit stats:', { total: deposits.length, pending: pendingDeposits });
+      
+      updateStatValue('pendingDeposits', pendingDeposits);
+      updateLastUpdatedTime('depositsUpdated');
+    }
+
+    // Update stat value with animation
+    function updateStatValue(elementId, newValue) {
+      const element = document.getElementById(elementId);
+      if (element) {
+        const currentValue = parseInt(element.textContent) || 0;
+        if (currentValue !== newValue) {
+          element.classList.add('updating');
+          setTimeout(() => {
+            element.textContent = newValue;
+            element.classList.remove('updating');
+          }, 300);
+        }
+      }
+    }
+
+    // Update last updated time
+    function updateLastUpdatedTime(elementId) {
+      const element = document.getElementById(elementId);
+      if (element) {
+        const now = new Date();
+        element.textContent = `Updated: ${now.toLocaleTimeString()}`;
+      }
+    }
+
+    // Switch between sections
+    function switchSection(sectionName) {
+      console.log('🔄 Switching to section:', sectionName);
+      
+      // Update navigation
+      document.querySelectorAll('.nav-item').forEach(item => {
+        item.classList.remove('active');
+      });
+      
+      const activeNavItem = document.querySelector(`.nav-item[data-section="${sectionName}"]`);
+      if (activeNavItem) {
+        activeNavItem.classList.add('active');
+      }
+
+      // Update content
+      document.querySelectorAll('.content-section').forEach(section => {
+        section.classList.remove('active');
+      });
+      
+      const targetSection = document.getElementById(sectionName + 'Section');
+      if (targetSection) {
+        targetSection.classList.add('active');
+      }
+
+      // Update page title
+      const titles = {
+        'dashboard': 'Dashboard',
+        'pending': 'Pending Users',
+        'approved': 'Approved Users',
+        'rejected': 'Rejected Users',
+        'all': 'All Users',
+        'blocked': 'Blocked Users',
+        'withdrawals': 'Withdrawal Requests',
+        'screenshots-pending': 'Pending Screenshots',
+        'screenshots-all': 'All Screenshots',
+        'deposits': 'Pending Deposits'
+      };
+      
+      const titleElement = document.getElementById('pageTitle');
+      if (titleElement) {
+        titleElement.textContent = titles[sectionName] || 'Dashboard';
+      }
+
+      // Load section data
+      loadSectionData(sectionName);
+
+      // Add search event listeners if switching to approved section
+      if (sectionName === 'approved') {
+        const searchBtn = document.getElementById('approvedUserSearchBtn');
+        const searchInput = document.getElementById('approvedUserSearchInput');
+
+        if (searchBtn) {
+            searchBtn.addEventListener('click', searchApprovedUser);
+        }
+        if (searchInput) {
+            searchInput.addEventListener('keyup', (event) => {
+                if (event.key === 'Enter') {
+                    searchApprovedUser();
+                }
+            });
+        }
+      }
+    }
+
+    // Load section-specific data from REAL Firebase ONLY
+    function loadSectionData(section) {
+      console.log('📂 Loading REAL Firebase data for section:', section);
+      
+      switch(section) {
+        case 'pending':
+          loadPendingUsers();
+          break;
+        case 'approved':
+          loadApprovedUsers();
+          break;
+        case 'rejected':
+          loadRejectedUsers();
+          break;
+        case 'all':
+          loadAllUsers();
+          break;
+        case 'blocked':
+          loadBlockedUsers();
+          break;
+        case 'withdrawals':
+          loadWithdrawals();
+          break;
+        case 'screenshots-pending':
+          loadPendingScreenshots();
+          break;
+        case 'screenshots-all':
+          loadAllScreenshots();
+          break;
+        case 'deposits':
+          loadPendingDeposits();
+          break;
+        default:
+          console.log('❓ Unknown section:', section);
+      }
+    }
+
+    // Load pending users from REAL Firebase data ONLY
+    function loadPendingUsers() {
+      console.log('⏳ Loading pending users from Firebase...');
+      const loading = document.getElementById('pendingLoading');
+      const list = document.getElementById('pendingList');
+      
+      if (loading) loading.style.display = 'flex';
+      if (list) list.innerHTML = '';
+
+      if (!realtimeData.users || Object.keys(realtimeData.users).length === 0) {
+        if (loading) loading.style.display = 'none';
+        if (list) list.innerHTML = '<div class="empty-state"><i class="fas fa-database"></i><p>No users data found in Firebase database</p></div>';
+        return;
+      }
+
+      const pendingUsers = Object.entries(realtimeData.users)
+        .filter(([id, user]) => user.status === 'pending');
+      
+      console.log('⏳ Pending users from Firebase:', pendingUsers.length);
+      
+      if (loading) loading.style.display = 'none';
+      
+      if (pendingUsers.length === 0) {
+        if (list) list.innerHTML = '<div class="empty-state"><i class="fas fa-check-circle"></i><p>No pending users found in Firebase</p></div>';
+        return;
+      }
+
+      if (list) {
+        list.innerHTML = pendingUsers.map(([id, user]) => createUserCardHTML(user, id, 'pending')).join('');
+      }
+    }
+
+    // Load approved users from REAL Firebase data ONLY
+    function loadApprovedUsers() {
+      console.log('✅ Loading approved users from Firebase...');
+      const loading = document.getElementById('approvedLoading');
+      const list = document.getElementById('approvedList');
+      const searchResults = document.getElementById('approvedUserSearchResults');
+
+      if(searchResults) searchResults.innerHTML = '';
+      if(list) list.style.display = 'block';
+      
+      if (loading) loading.style.display = 'flex';
+      if (list) list.innerHTML = '';
+
+      if (!realtimeData.users || Object.keys(realtimeData.users).length === 0) {
+        if (loading) loading.style.display = 'none';
+        if (list) list.innerHTML = '<div class="empty-state"><i class="fas fa-database"></i><p>No users data found in Firebase database</p></div>';
+        return;
+      }
+
+      const approvedUsers = Object.entries(realtimeData.users)
+        .filter(([id, user]) => user.status === 'active');
+      
+      console.log('✅ Approved users from Firebase:', approvedUsers.length);
+      
+      if (loading) loading.style.display = 'none';
+      
+      if (approvedUsers.length === 0) {
+        if (list) list.innerHTML = '<div class="empty-state"><i class="fas fa-user-check"></i><p>No approved users found in Firebase</p></div>';
+        return;
+      }
+
+      if (list) {
+        list.innerHTML = approvedUsers.map(([id, user]) => createUserCardHTML(user, id, 'active')).join('');
+      }
+    }
+
+    // Search for approved user by ID
+    function searchApprovedUser() {
+        const userId = document.getElementById('approvedUserSearchInput').value.trim();
+        const searchResultsContainer = document.getElementById('approvedUserSearchResults');
+        const approvedList = document.getElementById('approvedList');
+        const approvedLoading = document.getElementById('approvedLoading');
+
+        searchResultsContainer.innerHTML = '';
+        
+        if (!userId) {
+            approvedList.style.display = 'block';
+            if(approvedLoading) approvedLoading.style.display = 'none';
+            document.getElementById('approvedUserSearchInput').value = '';
+            loadApprovedUsers(); // Reload all users
+            return;
+        }
+        
+        approvedList.style.display = 'none';
+        if(approvedLoading) approvedLoading.style.display = 'flex';
+
+
+        if (typeof firebase !== 'undefined' && firebase.database) {
+            firebase.database().ref('users/' + userId).once('value', (snapshot) => {
+                if(approvedLoading) approvedLoading.style.display = 'none';
+                if (snapshot.exists() && snapshot.val().status === 'active') {
+                    const user = snapshot.val();
+                    const userCard = createUserCardHTML(user, userId, 'active');
+                    searchResultsContainer.innerHTML = userCard;
+                } else {
+                    searchResultsContainer.innerHTML = '<div class="empty-state"><i class="fas fa-user-times"></i><p>No approved user found with that ID.</p></div>';
+                }
+            }).catch(error => {
+                if(approvedLoading) approvedLoading.style.display = 'none';
+                searchResultsContainer.innerHTML = '<div class="empty-state"><i class="fas fa-exclamation-triangle"></i><p>Error searching for user.</p></div>';
+                console.error('Error searching user:', error);
+            });
+        } else {
+            if(approvedLoading) approvedLoading.style.display = 'none';
+            searchResultsContainer.innerHTML = '<div class="empty-state"><i class="fas fa-exclamation-triangle"></i><p>Firebase not available.</p></div>';
+        }
+    }
+
+    // Load rejected users from REAL Firebase data ONLY
+    function loadRejectedUsers() {
+      console.log('❌ Loading rejected users from Firebase...');
+      const loading = document.getElementById('rejectedLoading');
+      const list = document.getElementById('rejectedList');
+      
+      if (loading) loading.style.display = 'flex';
+      if (list) list.innerHTML = '';
+
+      if (!realtimeData.users || Object.keys(realtimeData.users).length === 0) {
+        if (loading) loading.style.display = 'none';
+        if (list) list.innerHTML = '<div class="empty-state"><i class="fas fa-database"></i><p>No users data found in Firebase database</p></div>';
+        return;
+      }
+
+      const rejectedUsers = Object.entries(realtimeData.users)
+        .filter(([id, user]) => user.status === 'rejected');
+      
+      console.log('❌ Rejected users from Firebase:', rejectedUsers.length);
+      
+      if (loading) loading.style.display = 'none';
+      
+      if (rejectedUsers.length === 0) {
+        if (list) list.innerHTML = '<div class="empty-state"><i class="fas fa-smile"></i><p>No rejected users found in Firebase</p></div>';
+        return;
+      }
+
+      if (list) {
+        list.innerHTML = rejectedUsers.map(([id, user]) => createUserCardHTML(user, id, 'rejected')).join('');
+      }
+    }
+
+    // Load all users from REAL Firebase data ONLY
+    function loadAllUsers() {
+      console.log('👥 Loading all users from Firebase...');
+      const loading = document.getElementById('allLoading');
+      const list = document.getElementById('allList');
+      
+      if (loading) loading.style.display = 'flex';
+      if (list) list.innerHTML = '';
+
+      if (!realtimeData.users || Object.keys(realtimeData.users).length === 0) {
+        if (loading) loading.style.display = 'none';
+        if (list) list.innerHTML = '<div class="empty-state"><i class="fas fa-database"></i><p>No users data found in Firebase database</p></div>';
+        return;
+      }
+
+      const allUsers = Object.entries(realtimeData.users);
+      
+      console.log('👥 All users from Firebase:', allUsers.length);
+      
+      if (loading) loading.style.display = 'none';
+      
+      if (allUsers.length === 0) {
+        if (list) list.innerHTML = '<div class="empty-state"><i class="fas fa-users"></i><p>No users found in Firebase</p></div>';
+        return;
+      }
+
+      if (list) {
+        list.innerHTML = allUsers.map(([id, user]) => createUserCardHTML(user, id, user.status || 'pending')).join('');
+      }
+    }
+
+    // Load blocked users from REAL Firebase data ONLY
+    function loadBlockedUsers() {
+      console.log('🚫 Loading blocked users from Firebase...');
+      const loading = document.getElementById('blockedLoading');
+      const list = document.getElementById('blockedList');
+      
+      if (loading) loading.style.display = 'flex';
+      if (list) list.innerHTML = '';
+
+      if (!realtimeData.users || Object.keys(realtimeData.users).length === 0) {
+        if (loading) loading.style.display = 'none';
+        if (list) list.innerHTML = '<div class="empty-state"><i class="fas fa-database"></i><p>No users data found</p></div>';
+        return;
+      }
+
+      const blockedUsers = Object.entries(realtimeData.users)
+        .filter(([id, user]) => user.status === 'blocked');
+      
+      if (loading) loading.style.display = 'none';
+      
+      if (blockedUsers.length === 0) {
+        if (list) list.innerHTML = '<div class="empty-state"><i class="fas fa-user-check"></i><p>No blocked users found</p></div>';
+        return;
+      }
+
+      if (list) {
+        list.innerHTML = blockedUsers.map(([id, user]) => createUserCardHTML(user, id, 'blocked')).join('');
+      }
+    }
+
+    // Load withdrawals from REAL Firebase data ONLY
+    function loadWithdrawals() {
+      console.log('💰 Loading withdrawals from Firebase...');
+      const loading = document.getElementById('withdrawalsLoading');
+      const list = document.getElementById('withdrawalsList');
+      
+      if (loading) loading.style.display = 'flex';
+      if (list) list.innerHTML = '';
+
+      if (!realtimeData.withdrawals || Object.keys(realtimeData.withdrawals).length === 0) {
+        if (loading) loading.style.display = 'none';
+        if (list) list.innerHTML = '<div class="empty-state"><i class="fas fa-database"></i><p>No withdrawals data found in Firebase database</p></div>';
+        return;
+      }
+
+      const allWithdrawals = Object.entries(realtimeData.withdrawals);
+      
+      console.log('💰 Withdrawals from Firebase:', allWithdrawals.length);
+      
+      if (loading) loading.style.display = 'none';
+      
+      if (allWithdrawals.length === 0) {
+        if (list) list.innerHTML = '<div class="empty-state"><i class="fas fa-money-bill-wave"></i><p>No withdrawal requests found in Firebase</p></div>';
+        return;
+      }
+
+      if (list) {
+        list.innerHTML = allWithdrawals.map(([id, withdrawal]) => createWithdrawalCardHTML(withdrawal, id)).join('');
+      }
+    }
+
+    // Load pending screenshots from REAL Firebase data ONLY
+    function loadPendingScreenshots() {
+      console.log('📸 Loading pending screenshots from Firebase...');
+      const loading = document.getElementById('screenshotsPendingLoading');
+      const list = document.getElementById('screenshotsPendingList');
+      
+      if (loading) loading.style.display = 'flex';
+      if (list) list.innerHTML = '';
+
+      if (!realtimeData.screenshots || Object.keys(realtimeData.screenshots).length === 0) {
+        if (loading) loading.style.display = 'none';
+        if (list) list.innerHTML = '<div class="empty-state"><i class="fas fa-database"></i><p>No screenshots data found in Firebase database</p></div>';
+        return;
+      }
+
+      const pendingScreenshots = Object.entries(realtimeData.screenshots)
+        .filter(([id, screenshot]) => screenshot.status === 'pending');
+      
+      console.log('📸 Pending screenshots from Firebase:', pendingScreenshots.length);
+      
+      if (loading) loading.style.display = 'none';
+      
+      if (pendingScreenshots.length === 0) {
+        if (list) list.innerHTML = '<div class="empty-state"><i class="fas fa-check-circle"></i><p>No pending screenshots found in Firebase</p></div>';
+        return;
+      }
+
+      if (list) {
+        list.innerHTML = pendingScreenshots.map(([id, screenshot]) => createScreenshotCardHTML(screenshot, id)).join('');
+      }
+    }
+
+    // Load all screenshots from REAL Firebase data ONLY
+    function loadAllScreenshots() {
+      console.log('📷 Loading all screenshots from Firebase...');
+      const loading = document.getElementById('screenshotsAllLoading');
+      const list = document.getElementById('screenshotsAllList');
+      
+      if (loading) loading.style.display = 'flex';
+      if (list) list.innerHTML = '';
+
+      if (!realtimeData.screenshots || Object.keys(realtimeData.screenshots).length === 0) {
+        if (loading) loading.style.display = 'none';
+        if (list) list.innerHTML = '<div class="empty-state"><i class="fas fa-database"></i><p>No screenshots data found in Firebase database</p></div>';
+        return;
+      }
+
+      const allScreenshots = Object.entries(realtimeData.screenshots);
+      
+      console.log('📷 All screenshots from Firebase:', allScreenshots.length);
+      
+      if (loading) loading.style.display = 'none';
+      
+      if (allScreenshots.length === 0) {
+        if (list) list.innerHTML = '<div class="empty-state"><i class="fas fa-images"></i><p>No screenshots found in Firebase</p></div>';
+        return;
+      }
+
+      if (list) {
+        list.innerHTML = allScreenshots.map(([id, screenshot]) => createScreenshotCardHTML(screenshot, id)).join('');
+      }
+    }
+
+    // Load pending deposits from REAL Firebase data ONLY
+    function loadPendingDeposits() {
+      console.log('💵 Loading pending deposits from Firebase...');
+      const loading = document.getElementById('depositsLoading');
+      const list = document.getElementById('depositsList');
+      
+      if (loading) loading.style.display = 'flex';
+      if (list) list.innerHTML = '';
+
+      if (!realtimeData.deposits || Object.keys(realtimeData.deposits).length === 0) {
+        if (loading) loading.style.display = 'none';
+        if (list) list.innerHTML = '<div class="empty-state"><i class="fas fa-database"></i><p>No deposits data found in Firebase database</p></div>';
+        return;
+      }
+
+      const pendingDeposits = Object.entries(realtimeData.deposits)
+        .filter(([id, deposit]) => deposit.status === 'pending');
+      
+      console.log('💵 Pending deposits from Firebase:', pendingDeposits.length);
+      
+      if (loading) loading.style.display = 'none';
+      
+      if (pendingDeposits.length === 0) {
+        if (list) list.innerHTML = '<div class="empty-state"><i class="fas fa-check-circle"></i><p>No pending deposits found in Firebase</p></div>';
+        return;
+      }
+
+      if (list) {
+        list.innerHTML = pendingDeposits.map(([id, deposit]) => createDepositCardHTML(deposit, id)).join('');
+      }
+    }
+
+    // Create user card HTML from REAL Firebase data
+    function createUserCardHTML(user, userId, status) {
+      const joinDate = user.timestamp ? new Date(user.timestamp).toLocaleDateString() : 'Unknown';
+      
+      return `
+        <div class="item-card">
+          <div class="item-header">
+            <div class="item-info">
+              <div class="item-name">${user.name || 'Unknown'}</div>
+              <div class="item-email">${user.email || 'No email'}</div>
+            </div>
+            <div class="status-badge status-${status}">${status.charAt(0).toUpperCase() + status.slice(1)}</div>
+          </div>
+          <div class="item-meta">
+            <span><i class="fas fa-calendar"></i> Joined: ${joinDate}</span>
+            <span><i class="fas fa-coins"></i> Points: ${user.points || 0}</span>
+            <span><i class="fas fa-money-bill"></i> Balance: ${user.balance || 0} BDT</span>
+            <span><i class="fas fa-id-badge"></i> ID: ${userId}</span>
+          </div>
+          <div class="action-buttons">
+            ${status === 'pending' ? `
+              <button class="btn btn-approve" onclick="approveUser('${userId}')">
+                <i class="fas fa-check"></i> Approve
+              </button>
+              <button class="btn btn-reject" onclick="rejectUser('${userId}')">
+                <i class="fas fa-times"></i> Reject
+              </button>
+            ` : ''}
+           ${status === 'active' ? `
+             <button class="btn btn-block" onclick="blockUser('${userId}')">
+               <i class="fas fa-user-slash"></i> Block
+             </button>
+           ` : ''}
+           ${status === 'blocked' ? `
+             <button class="btn btn-approve" onclick="unblockUser('${userId}')">
+               <i class="fas fa-user-check"></i> Unblock
+             </button>
+           ` : ''}
+           <button class="btn btn-view" onclick="viewUserDetails('${userId}')">
+             <i class="fas fa-eye"></i> View Details
+           </button>
+           <button class="btn btn-view" onclick="viewUserPaymentDetails('${userId}')" style="background: linear-gradient(to right, #1abc9c, #16a085); margin-top: 5px;">
+             <i class="fas fa-money-check-alt"></i> View Payment
+           </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // Create withdrawal card HTML from REAL Firebase data
+    function createWithdrawalCardHTML(withdrawal, withdrawalId) {
+      const requestDate = withdrawal.timestamp ? new Date(withdrawal.timestamp).toLocaleDateString() : 'Unknown';
+      
+      return `
+        <div class="item-card">
+          <div class="item-header">
+            <div class="item-info">
+              <div class="item-name">${withdrawal.name || 'Unknown User'}</div>
+              <div class="item-email">Amount: ${withdrawal.amount || 0} BDT</div>
+            </div>
+            <div class="status-badge status-${withdrawal.status || 'pending'}">${(withdrawal.status || 'pending').charAt(0).toUpperCase() + (withdrawal.status || 'pending').slice(1)}</div>
+          </div>
+          <div class="item-meta">
+            <span><i class="fas fa-calendar"></i> Requested: ${requestDate}</span>
+            <span><i class="fas fa-university"></i> Method: ${withdrawal.method || 'Unknown'}</span>
+            <span><i class="fas fa-credit-card"></i> Account: ${withdrawal.account || 'Not provided'}</span>
+            <span><i class="fas fa-id-badge"></i> ID: ${withdrawalId}</span>
+          </div>
+          <div class="action-buttons">
+            ${withdrawal.status === 'pending' ? `
+              <button class="btn btn-approve" onclick="approveWithdrawal('${withdrawalId}')">
+                <i class="fas fa-check"></i> Approve
+              </button>
+              <button class="btn btn-reject" onclick="rejectWithdrawal('${withdrawalId}')">
+                <i class="fas fa-times"></i> Reject
+              </button>
+            ` : ''}
+            <button class="btn btn-view" onclick="viewWithdrawalDetails('${withdrawalId}')">
+              <i class="fas fa-eye"></i> View Details
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // Create screenshot card HTML from REAL Firebase data
+    function createScreenshotCardHTML(screenshot, screenshotId) {
+      const submitDate = screenshot.timestamp ? new Date(screenshot.timestamp).toLocaleDateString() : 'Unknown';
+      
+      return `
+        <div class="item-card">
+          <div class="item-header">
+            <div class="item-info">
+              <div class="item-name">Screenshot from ${screenshot.userId || 'Unknown'}</div>
+              <div class="item-email">Submitted: ${submitDate}</div>
+            </div>
+            <div class="status-badge status-${screenshot.status || 'pending'}">${(screenshot.status || 'pending').charAt(0).toUpperCase() + (screenshot.status || 'pending').slice(1)}</div>
+          </div>
+          <div class="item-meta">
+            <span><i class="fas fa-user"></i> User: ${screenshot.userId || 'Unknown'}</span>
+            <span><i class="fas fa-calendar"></i> Date: ${submitDate}</span>
+            <span><i class="fas fa-id-badge"></i> ID: ${screenshotId}</span>
+          </div>
+          ${screenshot.imageUrl ? `
+            <div style="margin: 1rem 0;">
+              <img src="${screenshot.imageUrl}" alt="Screenshot" style="max-width: 100%; height: auto; border-radius: 8px; border: 2px solid #e2e8f0;">
+            </div>
+          ` : ''}
+          <div class="action-buttons">
+            ${screenshot.status === 'pending' ? `
+              <div style="display: flex; gap: 0.5rem; width: 100%;">
+                <input type="number" id="amount_${screenshotId}" placeholder="BDT" style="padding: 0.5rem; border-radius: 8px; border: 1px solid #e2e8f0; width: 80px;">
+                <button class="btn btn-approve" onclick="approveScreenshot('${screenshotId}')">
+                  <i class="fas fa-check"></i> Approve
+                </button>
+                <button class="btn btn-reject" onclick="rejectScreenshot('${screenshotId}')">
+                  <i class="fas fa-times"></i> Reject
+                </button>
+              </div>
+            ` : ''}
+            <button class="btn btn-view" onclick="viewScreenshotDetails('${screenshotId}')">
+              <i class="fas fa-eye"></i> View Full
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // Create deposit card HTML from REAL Firebase data
+    function createDepositCardHTML(deposit, depositId) {
+      const requestDate = deposit.timestamp ? new Date(deposit.timestamp).toLocaleString() : 'Unknown';
+      const user = realtimeData.users[deposit.userId] || {}; // Get user details
+
+      return `
+        <div class="item-card">
+          <div class="item-header">
+            <div class="item-info">
+              <div class="item-name">${user.name || 'Unknown User'} (${deposit.userId})</div>
+              <div class="item-email">Amount: <strong>${deposit.amount || 0} BDT</strong></div>
+            </div>
+            <div class="status-badge status-pending">Pending</div>
+          </div>
+          <div class="item-meta">
+            <span><i class="fab fa-whatsapp"></i> WhatsApp: ${user.whatsapp || 'N/A'}</span>
+            <span><i class="fas fa-calendar-alt"></i> Requested: ${requestDate}</span>
+            <span><i class="fas fa-id-badge"></i> Deposit ID: ${depositId}</span>
+            <span><i class="fas fa-receipt"></i> Transaction ID: ${deposit.transactionId || 'N/A'}</span>
+          </div>
+          <div class="action-buttons">
+            <button class="btn btn-approve" onclick="approveDeposit('${depositId}')">
+              <i class="fas fa-check"></i> Approve
+            </button>
+            <button class="btn btn-reject" onclick="rejectDeposit('${depositId}')">
+              <i class="fas fa-times"></i> Reject
+            </button>
+            <button class="btn btn-view" onclick="viewUserDetails('${deposit.userId}')">
+             <i class="fas fa-eye"></i> View User
+           </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // Referral bonus configuration
+    const REFERRAL_BONUSES = [30, 5, 3, 2, 2, 1, 1, 1, 1, 1]; // Correct 10-level bonuses
+
+    // Process referral bonuses when a user is approved
+    async function processApprovalBonuses(approvedUserId) {
+        try {
+            console.log('🎁 Processing referral bonuses for approved user:', approvedUserId);
+            const db = firebase.database();
+
+            // Get the approved user's data
+            const approvedUserSnap = await db.ref(`users/${approvedUserId}`).once("value");
+            const approvedUserData = approvedUserSnap.val();
+
+            // Check if the user has a referrer code
+            if (!approvedUserData || !approvedUserData.referral) {
+                console.log('❌ No referrer code found for approved user:', approvedUserId);
+                return;
+            }
+
+            let currentReferrerCode = approvedUserData.referral;
+
+            for (let level = 0; level < REFERRAL_BONUSES.length; level++) {
+                if (!currentReferrerCode) {
+                    console.log(`⛔ Upline chain ended at level ${level}.`);
+                    break;
+                }
+
+                // Find the UID of the user who has this referral code
+                const referrerUidSnap = await db.ref(`referralCodes/${currentReferrerCode}`).once("value");
+                const referrerUid = referrerUidSnap.val();
+
+                if (!referrerUid) {
+                    console.error(`❌ Referrer UID not found for code: ${currentReferrerCode} at level ${level}.`);
+                    break;
+                }
+
+                // Get the referrer's full user data using their UID
+                const referrerSnap = await db.ref(`users/${referrerUid}`).once("value");
+                const referrerData = referrerSnap.val();
+
+                if (!referrerData) {
+                    console.error(`❌ Referrer user data not found for UID: ${referrerUid} at level ${level}.`);
+                    break;
+                }
+
+                // Only active users get referral bonuses
+                if (referrerData.status === 'active') {
+                    const bonus = REFERRAL_BONUSES[level];
+                    const generation = level + 1;
+
+                    // 1. Update the referrer's balance using a transaction
+                    const balanceRef = db.ref(`users/${referrerUid}/balance`);
+                    await balanceRef.transaction((currentBalance) => {
+                        return (currentBalance || 0) + bonus;
+                    });
+
+                    // 2. Record the earning in a dedicated history path for the referrer
+                    const earningsRef = db.ref(`referralEarnings/${referrerUid}`).push();
+                    await earningsRef.set({
+                        fromUser: approvedUserData.name,
+                        fromUserId: approvedUserId,
+                        bonus: bonus,
+                        generation: generation,
+                        timestamp: firebase.database.ServerValue.TIMESTAMP
+                    });
+                    
+                    console.log(`💰 Awarded ৳${bonus} to ${referrerData.name} (UID: ${referrerUid}) for a ${generation}-gen referral from ${approvedUserData.name}.`);
+                } else {
+                    console.log(`⏸️ Referrer ${referrerData.name} (UID: ${referrerUid}) is not active. Skipping bonus.`);
+                }
+
+                // Move to the next upline user by getting their referral code
+                currentReferrerCode = referrerData.referral;
+            }
+            
+            console.log('🎉 Referral bonus processing completed for user:', approvedUserId);
+        } catch (error) {
+            console.error('❌ Error processing approval bonuses:', error);
+            showToast('Error processing bonuses: ' + error.message, 'error');
+        }
+    }
+
+    // User actions with REAL Firebase updates
+    function approveUser(userId) {
+      if (confirm('Are you sure you want to approve this user?')) {
+        console.log('✅ Approving user:', userId);
+        
+        if (typeof firebase !== 'undefined' && firebase.database && window.approveUserWithReferralBonus) {
+          // Use the referral system's approve function
+          window.approveUserWithReferralBonus(userId).then(() => {
+            console.log('✅ User approved with referral bonuses processed:', userId);
+            showToast('User approved successfully! Referral bonuses processed.', 'success');
+          }).catch(error => {
+            console.error('❌ Error approving user:', error);
+            showToast('Error approving user: ' + error.message, 'error');
+          });
+        } else {
+          // Fallback to basic approval if referral system not available
+          firebase.database().ref(`users/${userId}`).update({
+            status: 'active',
+            approvedAt: firebase.database.ServerValue.TIMESTAMP,
+            approvedBy: currentUser ? currentUser.email : 'admin'
+          }).then(() => {
+            console.log('✅ User approved in Firebase:', userId);
+            showToast('User approved successfully!', 'success');
+          }).catch(error => {
+            console.error('❌ Error approving user:', error);
+            showToast('Error approving user: ' + error.message, 'error');
+          });
+        }
+      }
+    }
+
+    // Reject user function
+    function rejectUser(userId) {
+      if (confirm('Are you sure you want to reject this user?')) {
+        console.log('❌ Rejecting user:', userId);
+        
+        if (typeof firebase !== 'undefined' && firebase.database) {
+          firebase.database().ref(`users/${userId}`).update({
+            status: 'rejected',
+            rejectedAt: firebase.database.ServerValue.TIMESTAMP,
+            rejectedBy: currentUser ? currentUser.email : 'admin'
+          }).then(() => {
+            console.log('❌ User rejected in Firebase:', userId);
+            showToast('User rejected successfully!', 'success');
+          }).catch(error => {
+            console.error('❌ Error rejecting user:', error);
+            showToast('Error rejecting user: ' + error.message, 'error');
+          });
+        }
+      }
+    }
+
+    function blockUser(userId) {
+      const reason = prompt('Enter reason for blocking this user (will be shown to the user):', 'Your account has been blocked due to a policy violation.');
+      if (reason) {
+        console.log('🚫 Blocking user:', userId, 'Reason:', reason);
+        if (typeof firebase !== 'undefined' && firebase.database) {
+          firebase.database().ref(`users/${userId}`).update({
+            status: 'blocked',
+            blockNotice: reason,
+            blockedAt: firebase.database.ServerValue.TIMESTAMP,
+            blockedBy: currentUser ? currentUser.email : 'admin'
+          }).then(() => {
+            showToast('User blocked successfully!', 'success');
+          }).catch(error => {
+            showToast('Error blocking user: ' + error.message, 'error');
+          });
+        }
+      }
+    }
+
+    function unblockUser(userId) {
+        if (confirm('Are you sure you want to unblock this user?')) {
+            console.log('✅ Unblocking user:', userId);
+            if (typeof firebase !== 'undefined' && firebase.database) {
+                firebase.database().ref(`users/${userId}`).update({
+                    status: 'active',
+                    blockNotice: null,
+                    unblockedAt: firebase.database.ServerValue.TIMESTAMP,
+                    unblockedBy: currentUser ? currentUser.email : 'admin'
+                }).then(() => {
+                    showToast('User unblocked successfully!', 'success');
+                }).catch(error => {
+                    showToast('Error unblocking user: ' + error.message, 'error');
+                });
+            }
+        }
+    }
+
+    // View user details function
+    function viewUserDetails(userId) {
+      console.log('👁️ Viewing user details:', userId);
+      
+      if (realtimeData.users && realtimeData.users[userId]) {
+        const user = realtimeData.users[userId];
+        const details = `
+          User Details:
+          --------------------
+          Username: ${user.username || 'N/A'}
+          Name: ${user.name || 'N/A'}
+          Email: ${user.email || 'N/A'}
+          WhatsApp: ${user.whatsapp || 'N/A'}
+          Gender: ${user.gender || 'N/A'}
+          Education: ${user.education || 'N/A'}
+          Status: ${user.status || 'pending'}
+          Balance: ${user.balance || 0} BDT
+          Joined: ${user.createdAt ? new Date(user.createdAt).toLocaleString() : 'N/A'}
+          User ID: ${userId}
+          Referral Code Used: ${user.referral || 'None'}
+        `;
+        alert(details);
+      } else {
+        alert('User data not found');
+      }
+    }
+
+    // View user payment details function
+    function viewUserPaymentDetails(userId) {
+      console.log('💳 Viewing user payment details:', userId);
+      
+      if (realtimeData.users && realtimeData.users[userId]) {
+        const user = realtimeData.users[userId];
+        const paymentDetails = `
+          Payment Details for ${user.name || 'Unknown'}:
+          --------------------
+          Payment Method: ${user.paymentMethod || 'N/A'}
+          Payment Number: ${user.paymentNumber || 'N/A'}
+          Transaction ID: ${user.transactionId || 'N/A'}
+          Date & Time of Payment: ${user.datetime ? new Date(user.datetime).toLocaleString() : 'N/A'}
+        `;
+        alert(paymentDetails);
+      } else {
+        alert('User data not found');
+      }
+    }
+
+    // Withdrawal management functions
+    function approveWithdrawal(withdrawalId) {
+      if (confirm('Are you sure you want to approve this withdrawal? This will deduct the amount from user\'s balance.')) {
+        console.log('✅ Approving withdrawal:', withdrawalId);
+        
+        if (typeof firebase !== 'undefined' && firebase.database && realtimeData.withdrawals[withdrawalId]) {
+          const withdrawal = realtimeData.withdrawals[withdrawalId];
+          const userId = withdrawal.userId;
+          const amount = withdrawal.amount || 0;
+          
+          console.log('💰 Processing withdrawal approval:', { withdrawalId, userId, amount });
+          
+          // Step 1: Update withdrawal status
+          firebase.database().ref(`withdrawals/${withdrawalId}`).update({
+            status: 'approved',
+            processedAt: firebase.database.ServerValue.TIMESTAMP,
+            processedBy: currentUser ? currentUser.email : 'admin'
+          }).then(() => {
+            console.log('✅ Withdrawal status updated to approved');
+            
+            // Step 2: Deduct amount from user's balance
+            return firebase.database().ref(`users/${userId}/balance`).transaction((currentBalance) => {
+              const newBalance = (currentBalance || 0) - amount;
+              console.log(`💸 Deducting ${amount} BDT from user balance: ${currentBalance} → ${newBalance}`);
+              return Math.max(0, newBalance); // Ensure balance doesn't go negative
+            });
+          }).then(() => {
+            console.log('✅ User balance updated after withdrawal approval');
+            
+            // Step 3: Record the withdrawal transaction in user's history
+            return firebase.database().ref(`users/${userId}/withdrawalHistory/${withdrawalId}`).set({
+              amount: amount,
+              method: withdrawal.method,
+              accountNumber: withdrawal.accountNumber,
+              status: 'approved',
+              processedAt: firebase.database.ServerValue.TIMESTAMP,
+              processedBy: currentUser ? currentUser.email : 'admin'
+            });
+          }).then(() => {
+            console.log('✅ Withdrawal approved and balance deducted successfully:', withdrawalId);
+            showToast(`Withdrawal approved! ${amount} BDT deducted from user balance.`, 'success');
+          }).catch(error => {
+            console.error('❌ Error processing withdrawal approval:', error);
+            showToast('Error processing withdrawal: ' + error.message, 'error');
+            
+            // Rollback withdrawal status if balance update failed
+            firebase.database().ref(`withdrawals/${withdrawalId}`).update({
+              status: 'pending',
+              processedAt: null,
+              processedBy: null
+            });
+          });
+        } else {
+          showToast('Withdrawal data not found', 'error');
+        }
+      }
+    }
+
+    function rejectWithdrawal(withdrawalId) {
+      if (confirm('Are you sure you want to reject this withdrawal?')) {
+        console.log('❌ Rejecting withdrawal:', withdrawalId);
+        
+        if (typeof firebase !== 'undefined' && firebase.database) {
+          firebase.database().ref(`withdrawals/${withdrawalId}`).update({
+            status: 'rejected',
+            processedAt: firebase.database.ServerValue.TIMESTAMP,
+            processedBy: currentUser ? currentUser.email : 'admin'
+          }).then(() => {
+            console.log('❌ Withdrawal rejected in Firebase:', withdrawalId);
+            showToast('Withdrawal rejected successfully!', 'success');
+          }).catch(error => {
+            console.error('❌ Error rejecting withdrawal:', error);
+            showToast('Error rejecting withdrawal: ' + error.message, 'error');
+          });
+        }
+      }
+    }
+
+    function viewWithdrawalDetails(withdrawalId) {
+      console.log('👁️ Viewing withdrawal details:', withdrawalId);
+      
+      if (realtimeData.withdrawals && realtimeData.withdrawals[withdrawalId]) {
+        const withdrawal = realtimeData.withdrawals[withdrawalId];
+        const details = `
+          Withdrawal Details:
+          Amount: ${withdrawal.amount || 0} BDT
+          Method: ${withdrawal.method || 'Unknown'}
+          Account: ${withdrawal.accountNumber || 'Not provided'}
+          Status: ${withdrawal.status || 'pending'}
+          User: ${withdrawal.userName || 'Unknown'}
+          Email: ${withdrawal.userEmail || 'Unknown'}
+          Requested: ${withdrawal.requestDate ? new Date(withdrawal.requestDate).toLocaleString() : 'Unknown'}
+          ID: ${withdrawalId}
+        `;
+        alert(details);
+      } else {
+        alert('Withdrawal data not found');
+      }
+    }
+
+    // Screenshot management functions
+    function approveScreenshot(screenshotId) {
+      const amountInput = document.getElementById(`amount_${screenshotId}`);
+      const amount = parseFloat(amountInput?.value) || 0;
+      
+      if (amount <= 0) {
+        alert('Please enter a valid amount');
+        return;
+      }
+      
+      if (confirm(`Are you sure you want to approve this screenshot and award ${amount} BDT?`)) {
+        console.log('✅ Approving screenshot:', screenshotId, 'Amount:', amount);
+        
+        if (typeof firebase !== 'undefined' && firebase.database && realtimeData.screenshots[screenshotId]) {
+          const screenshot = realtimeData.screenshots[screenshotId];
+          const userId = screenshot.userId;
+          
+          // Update screenshot status
+          firebase.database().ref(`screenshots/${screenshotId}`).update({
+            status: 'approved',
+            approvedAmount: amount,
+            processedAt: firebase.database.ServerValue.TIMESTAMP,
+            processedBy: currentUser ? currentUser.email : 'admin'
+          }).then(() => {
+            // Update user balance
+            return firebase.database().ref(`users/${userId}/balance`).transaction((currentBalance) => {
+              return (currentBalance || 0) + amount;
+            });
+          }).then(() => {
+            console.log('✅ Screenshot approved and balance updated:', screenshotId);
+            showToast(`Screenshot approved! ${amount} BDT added to user balance.`, 'success');
+          }).catch(error => {
+            console.error('❌ Error approving screenshot:', error);
+            showToast('Error approving screenshot: ' + error.message, 'error');
+          });
+        }
+      }
+    }
+
+    function rejectScreenshot(screenshotId) {
+      if (confirm('Are you sure you want to reject this screenshot?')) {
+        console.log('❌ Rejecting screenshot:', screenshotId);
+        
+        if (typeof firebase !== 'undefined' && firebase.database) {
+          firebase.database().ref(`screenshots/${screenshotId}`).update({
+            status: 'rejected',
+            processedAt: firebase.database.ServerValue.TIMESTAMP,
+            processedBy: currentUser ? currentUser.email : 'admin'
+          }).then(() => {
+            console.log('❌ Screenshot rejected in Firebase:', screenshotId);
+            showToast('Screenshot rejected successfully!', 'success');
+          }).catch(error => {
+            console.error('❌ Error rejecting screenshot:', error);
+            showToast('Error rejecting screenshot: ' + error.message, 'error');
+          });
+        }
+      }
+    }
+
+    function viewScreenshotDetails(screenshotId) {
+      console.log('👁️ Viewing screenshot details:', screenshotId);
+      
+      if (realtimeData.screenshots && realtimeData.screenshots[screenshotId]) {
+        const screenshot = realtimeData.screenshots[screenshotId];
+        
+        if (screenshot.imageUrl) {
+          // Open image in new window
+          window.open(screenshot.imageUrl, '_blank');
+        } else {
+          const details = `
+            Screenshot Details:
+            User ID: ${screenshot.userId || 'Unknown'}
+            Status: ${screenshot.status || 'pending'}
+            Submitted: ${screenshot.timestamp ? new Date(screenshot.timestamp).toLocaleString() : 'Unknown'}
+            ID: ${screenshotId}
+          `;
+          alert(details);
+        }
+      } else {
+        alert('Screenshot data not found');
+      }
+    }
+
+    // Deposit management functions
+    function approveDeposit(depositId) {
+      if (confirm('Are you sure you want to approve this deposit? This will add the amount to the user\'s balance.')) {
+        console.log('✅ Approving deposit:', depositId);
+        
+        if (typeof firebase !== 'undefined' && firebase.database && realtimeData.deposits[depositId]) {
+          const deposit = realtimeData.deposits[depositId];
+          const userId = deposit.userId;
+          const amount = deposit.amount || 0;
+          
+          console.log('💰 Processing deposit approval:', { depositId, userId, amount });
+          
+          // Step 1: Update deposit status
+          firebase.database().ref(`deposits/${depositId}`).update({
+            status: 'approved',
+            processedAt: firebase.database.ServerValue.TIMESTAMP,
+            processedBy: currentUser ? currentUser.email : 'admin'
+          }).then(() => {
+            console.log('✅ Deposit status updated to approved');
+            
+            // Step 2: Add amount to user's balance
+            return firebase.database().ref(`users/${userId}/balance`).transaction((currentBalance) => {
+              const newBalance = (currentBalance || 0) + amount;
+              console.log(`💸 Adding ${amount} BDT to user balance: ${currentBalance} → ${newBalance}`);
+              return newBalance;
+            });
+          }).then(() => {
+            console.log('✅ User balance updated after deposit approval');
+            showToast(`Deposit approved! ${amount} BDT added to user balance.`, 'success');
+          }).catch(error => {
+            console.error('❌ Error processing deposit approval:', error);
+            showToast('Error processing deposit: ' + error.message, 'error');
+            
+            // Rollback deposit status if balance update failed
+            firebase.database().ref(`deposits/${depositId}`).update({
+              status: 'pending',
+              processedAt: null,
+              processedBy: null
+            });
+          });
+        } else {
+          showToast('Deposit data not found', 'error');
+        }
+      }
+    }
+
+    function rejectDeposit(depositId) {
+      if (confirm('Are you sure you want to reject this deposit?')) {
+        console.log('❌ Rejecting deposit:', depositId);
+        
+        if (typeof firebase !== 'undefined' && firebase.database) {
+          firebase.database().ref(`deposits/${depositId}`).update({
+            status: 'rejected',
+            processedAt: firebase.database.ServerValue.TIMESTAMP,
+            processedBy: currentUser ? currentUser.email : 'admin'
+          }).then(() => {
+            console.log('❌ Deposit rejected in Firebase:', depositId);
+            showToast('Deposit rejected successfully!', 'success');
+          }).catch(error => {
+            console.error('❌ Error rejecting deposit:', error);
+            showToast('Error rejecting deposit: ' + error.message, 'error');
+          });
+        }
+      }
+    }
+
+    // Refresh data function
+    function refreshData() {
+      console.log('🔄 Refreshing all data...');
+      showToast('Refreshing data...', 'success');
+      
+      // The real-time listeners will automatically update the data
+      // Just need to refresh the current section
+      const currentSection = document.querySelector('.content-section.active').id;
+      const sectionName = currentSection.replace('Section', '');
+      loadSectionData(sectionName);
+    }
+
+    // Logout function
+    function logout() {
+      if (confirm('Are you sure you want to logout?')) {
+        console.log('🚪 Logging out admin...');
+        
+        // Clear listeners
+        realTimeListeners.forEach(listener => {
+          if (listener && listener.off) {
+            listener.off();
+          }
+        });
+        
+        // Sign out from Firebase
+        if (typeof firebase !== 'undefined' && firebase.auth) {
+          firebase.auth().signOut();
+        }
+        
+        // Clear local storage
+        localStorage.removeItem('adminLoggedIn');
+        localStorage.removeItem('adminEmail');
+        
+        // Redirect to login
+        window.location.href = 'admin-login.html';
+      }
+    }
+
+    // Error message display
+    function showErrorMessage(message) {
+      const errorDiv = document.createElement('div');
+      errorDiv.style.cssText = `
+        position: fixed;
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #fee2e2;
+        color: #dc2626;
+        padding: 1rem 2rem;
+        border-radius: 8px;
+        border: 1px solid #fecaca;
+        z-index: 10000;
+        max-width: 500px;
+        text-align: center;
+      `;
+      errorDiv.textContent = message;
+      document.body.appendChild(errorDiv);
+      
+      setTimeout(() => {
+        document.body.removeChild(errorDiv);
+      }, 5000);
+    }
+
+    // Show toast notification
+    function showToast(message, type = 'success') {
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+        toast.style.borderLeftColor = type === 'success' ? '#10b981' : '#ef4444';
+        toast.innerHTML = `
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-triangle'}" style="color: ${type === 'success' ? '#10b981' : '#ef4444'};"></i>
+                <span>${message}</span>
+            </div>
+        `;
+        
+        document.body.appendChild(toast);
+        
+        setTimeout(() => {
+            toast.style.animation = 'slideOutRight 0.3s ease forwards';
+            setTimeout(() => {
+                document.body.removeChild(toast);
+            }, 300);
+        }, 4000);
+    }
+
+    // Cleanup on page unload
+    window.addEventListener('beforeunload', function() {
+      realTimeListeners.forEach(listener => {
+        if (listener && listener.off) {
+          listener.off();
+        }
+      });
+    });
+  </script>
+</body>
+</html>

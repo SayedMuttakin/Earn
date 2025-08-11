@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EarnWalk - My Profile</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+  <script src="firebase-config.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #ff2fbf, #8e2de2);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .profile-container {
+      width: 100%;
+      max-width: 500px;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+      overflow: hidden;
+      margin: 20px auto;
+    }
+    
+    .profile-header {
+      background: linear-gradient(135deg, #ff2fbf, #8e2de2);
+      color: white;
+      padding: 25px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .profile-header::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+      animation: shimmer 3s ease-in-out infinite;
+    }
+
+    @keyframes shimmer {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(180deg); }
+    }
+
+    .profile-header h1 {
+      position: relative;
+      z-index: 1;
+      margin: 0;
+      font-size: 24px;
+      font-weight: 600;
+    }
+
+    .profile-avatar {
+      width: 80px;
+      height: 80px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 15px auto;
+      font-size: 35px;
+      position: relative;
+      z-index: 1;
+      border: 3px solid rgba(255, 255, 255, 0.3);
+    }
+    
+    .profile-content {
+      padding: 30px;
+    }
+
+    .loading-message {
+      text-align: center;
+      padding: 40px 20px;
+      color: #666;
+      font-size: 16px;
+    }
+
+    .info-section {
+      margin-bottom: 25px;
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: #2c3e50;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      border-bottom: 2px solid #f1f2f6;
+      padding-bottom: 8px;
+    }
+
+    .section-title i {
+      margin-right: 10px;
+      color: #ff2fbf;
+      font-size: 20px;
+    }
+    
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 15px;
+    }
+
+    .info-item {
+      background: linear-gradient(135deg, #f8f9fa, #ffffff);
+      border-radius: 12px;
+      padding: 18px;
+      border: 1px solid #e9ecef;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .info-item::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 4px;
+      height: 100%;
+      background: linear-gradient(135deg, #ff2fbf, #8e2de2);
+    }
+
+    .info-item:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+      border-color: #ff2fbf;
+    }
+
+    .info-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: #6c757d;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 5px;
+    }
+
+    .info-value {
+      font-size: 16px;
+      font-weight: 600;
+      color: #2c3e50;
+      word-break: break-word;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .status-active {
+      background: linear-gradient(135deg, #d4edda, #c3e6cb);
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+
+    .status-pending {
+      background: linear-gradient(135deg, #fff3cd, #ffeaa7);
+      color: #856404;
+      border: 1px solid #ffeaa7;
+    }
+
+    .status-rejected {
+      background: linear-gradient(135deg, #f8d7da, #f5c6cb);
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+
+    .balance-card {
+      background: linear-gradient(135deg, #ff2fbf, #8e2de2);
+      color: white;
+      border-radius: 15px;
+      padding: 25px;
+      text-align: center;
+      margin-bottom: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .balance-card::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+      animation: shimmer 3s ease-in-out infinite reverse;
+    }
+
+    .balance-amount {
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: 5px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .balance-label {
+      font-size: 14px;
+      opacity: 0.9;
+      position: relative;
+      z-index: 1;
+    }
+
+    .joined-date {
+      background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+      border: 1px solid #90caf9;
+      color: #1565c0;
+    }
+    
+    .back-btn {
+      background: linear-gradient(135deg, #ff2fbf, #8e2de2) !important;
+      color: white !important;
+      border: none !important;
+      padding: 12px 30px !important;
+      border-radius: 25px !important;
+      cursor: pointer !important;
+      margin: 20px auto !important;
+      display: block !important;
+      font-size: 16px !important;
+      font-weight: 600 !important;
+      transition: all 0.3s ease !important;
+      text-decoration: none !important;
+      text-align: center !important;
+      box-shadow: 0 4px 15px rgba(255, 47, 191, 0.3) !important;
+    }
+    
+    .back-btn:hover {
+      background: linear-gradient(135deg, #ff2fbf, #8e2de2) !important;
+      opacity: 0.9 !important;
+      transform: translateY(-2px) !important;
+      box-shadow: 0 6px 20px rgba(255, 47, 191, 0.4) !important;
+    }
+
+    .back-btn:active {
+      transform: translateY(0);
+    }
+
+    .back-btn i {
+      margin-right: 8px;
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 768px) {
+      .profile-container {
+        margin: 10px;
+        border-radius: 15px;
+      }
+
+      .profile-content {
+        padding: 20px;
+      }
+
+      .profile-header {
+        padding: 20px;
+      }
+
+      .profile-header h1 {
+        font-size: 20px;
+      }
+
+      .profile-avatar {
+        width: 60px;
+        height: 60px;
+        font-size: 25px;
+      }
+
+      .info-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .balance-amount {
+        font-size: 28px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 10px;
+      }
+
+      .profile-header h1 {
+        font-size: 18px;
+      }
+
+      .balance-amount {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="profile-container">
+    <div class="profile-header">
+      <h1><i class="fas fa-user-circle"></i> My Profile</h1>
+      <div class="profile-avatar">
+        <i class="fas fa-user"></i>
+      </div>
+    </div>
+    
+    <div class="profile-content">
+      <div id="loadingMessage" class="loading-message">
+        <i class="fas fa-spinner fa-spin"></i> Loading your profile...
+      </div>
+
+      <div id="profileData" style="display: none;">
+        <!-- Balance Card -->
+        <div class="balance-card">
+          <div class="balance-amount" id="userBalance">৳0</div>
+          <div class="balance-label">Current Balance</div>
+        </div>
+
+        <!-- Personal Information -->
+        <div class="info-section">
+          <div class="section-title">
+            <i class="fas fa-user"></i>
+            Personal Information
+          </div>
+          <div class="info-grid">
+            <div class="info-item">
+              <div class="info-label">Full Name</div>
+              <div class="info-value" id="userName">-</div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">Username</div>
+              <div class="info-value" id="userUsername">-</div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">Email Address</div>
+              <div class="info-value" id="userEmail">-</div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">Gender</div>
+              <div class="info-value" id="userGender">-</div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">Education</div>
+              <div class="info-value" id="userEducation">-</div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">WhatsApp Number</div>
+              <div class="info-value" id="userWhatsapp">-</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Account Information -->
+        <div class="info-section">
+          <div class="section-title">
+            <i class="fas fa-cog"></i>
+            Account Information
+          </div>
+          <div class="info-grid">
+            <div class="info-item">
+              <div class="info-label">Account Status</div>
+              <div class="info-value">
+                <span class="status-badge" id="userStatus">-</span>
+              </div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">User ID</div>
+              <div class="info-value" id="userId">-</div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">Referral Code</div>
+              <div class="info-value" id="userReferralCode">-</div>
+            </div>
+            <div class="info-item joined-date">
+              <div class="info-label">Member Since</div>
+              <div class="info-value" id="userJoinDate">-</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Payment Information -->
+        <div class="info-section">
+          <div class="section-title">
+            <i class="fas fa-credit-card"></i>
+            Payment Information
+          </div>
+          <div class="info-grid">
+            <div class="info-item">
+              <div class="info-label">Payment Method</div>
+              <div class="info-value" id="userPaymentMethod">-</div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">Payment Number</div>
+              <div class="info-value" id="userPaymentNumber">-</div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">Transaction ID</div>
+              <div class="info-value" id="userTransactionId">-</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <a href="dashboard.html" class="back-btn">
+        <i class="fas fa-arrow-left"></i>
+        Back to Dashboard
+      </a>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      firebase.auth().onAuthStateChanged(function(user) {
+        if (user) {
+          loadUserProfile(user);
+        } else {
+          window.location.href = 'login.html';
+        }
+      });
+    });
+
+    function loadUserProfile(user) {
+      const loadingMessage = document.getElementById('loadingMessage');
+      const profileData = document.getElementById('profileData');
+
+      // Load user data from Firebase
+      firebase.database().ref('users/' + user.uid).once('value')
+        .then(snapshot => {
+          if (snapshot.exists()) {
+            const userData = snapshot.val();
+            
+            // Hide loading and show profile
+            loadingMessage.style.display = 'none';
+            profileData.style.display = 'block';
+
+            // Populate profile data
+            populateProfileData(userData, user);
+          } else {
+            loadingMessage.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Profile data not found.';
+          }
+        })
+        .catch(error => {
+          console.error('Error loading profile:', error);
+          loadingMessage.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Error loading profile data.';
+        });
+    }
+
+    function populateProfileData(userData, user) {
+      // Personal Information
+      document.getElementById('userName').textContent = userData.name || '-';
+      document.getElementById('userUsername').textContent = userData.username || '-';
+      document.getElementById('userEmail').textContent = userData.email || user.email || '-';
+      document.getElementById('userGender').textContent = userData.gender || '-';
+      document.getElementById('userEducation').textContent = userData.education || '-';
+      document.getElementById('userWhatsapp').textContent = userData.whatsapp || '-';
+
+      // Account Information
+      document.getElementById('userId').textContent = user.uid;
+      document.getElementById('userReferralCode').textContent = userData.referralCode || '-';
+      
+      // Account Status
+      const statusElement = document.getElementById('userStatus');
+      const status = userData.status || 'pending';
+      statusElement.textContent = status.toUpperCase();
+      statusElement.className = `status-badge status-${status}`;
+
+      // Join Date
+      if (userData.createdAt) {
+        const joinDate = new Date(userData.createdAt).toLocaleDateString('en-GB', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric'
+        });
+        document.getElementById('userJoinDate').textContent = joinDate;
+      }
+
+      // Payment Information
+      document.getElementById('userPaymentMethod').textContent = userData.paymentMethod || '-';
+      document.getElementById('userPaymentNumber').textContent = userData.paymentNumber || '-';
+      document.getElementById('userTransactionId').textContent = userData.transactionId || '-';
+
+      // Balance
+      document.getElementById('userBalance').textContent = `৳${userData.balance || 0}`;
+    }
+  </script>
+  
+</body>
+</html>

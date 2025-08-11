@@ -1,0 +1,101 @@
+{
+  "rules": {
+    "users": {
+      "$uid": {
+        ".read": "$uid === auth.uid || root.child('users').child(auth.uid).child('isAdmin').val() === true",
+        ".write": "$uid === auth.uid || root.child('users').child(auth.uid).child('isAdmin').val() === true",
+        "balance": {
+          ".write": "root.child('users').child(auth.uid).child('isAdmin').val() === true"
+        },
+        "status": {
+          ".write": "root.child('users').child(auth.uid).child('isAdmin').val() === true"
+        },
+        "points": {
+          ".write": "root.child('users').child(auth.uid).child('isAdmin').val() === true"
+        }
+      }
+    },
+    "withdrawals": {
+      ".read": "auth != null",
+      ".write": "auth != null",
+      "$withdrawalId": {
+        ".read": "auth != null && (data.child('userId').val() === auth.uid || root.child('users').child(auth.uid).child('isAdmin').val() === true)",
+        ".write": "auth != null && (data.child('userId').val() === auth.uid || root.child('users').child(auth.uid).child('isAdmin').val() === true)",
+        "status": {
+          ".write": "root.child('users').child(auth.uid).child('isAdmin').val() === true"
+        },
+        "processedAt": {
+          ".write": "root.child('users').child(auth.uid).child('isAdmin').val() === true"
+        },
+        "processedBy": {
+          ".write": "root.child('users').child(auth.uid).child('isAdmin').val() === true"
+        }
+      }
+    },
+    "deposits": {
+      ".read": "auth != null",
+      ".write": "auth != null",
+      "$depositId": {
+        ".read": "auth != null && (data.child('userId').val() === auth.uid || root.child('users').child(auth.uid).child('isAdmin').val() === true)",
+        ".write": "auth != null && (data.child('userId').val() === auth.uid || root.child('users').child(auth.uid).child('isAdmin').val() === true)",
+        "status": {
+          ".write": "root.child('users').child(auth.uid).child('isAdmin').val() === true"
+        },
+        "processedAt": {
+          ".write": "root.child('users').child(auth.uid).child('isAdmin').val() === true"
+        },
+        "processedBy": {
+          ".write": "root.child('users').child(auth.uid).child('isAdmin').val() === true"
+        }
+      }
+    },
+    "screenshots": {
+      ".read": "auth != null",
+      ".write": "auth != null",
+      "$screenshotId": {
+        ".read": "auth != null && (data.child('userId').val() === auth.uid || root.child('users').child(auth.uid).child('isAdmin').val() === true)",
+        ".write": "auth != null && (data.child('userId').val() === auth.uid || root.child('users').child(auth.uid).child('isAdmin').val() === true)",
+        "status": {
+          ".write": "root.child('users').child(auth.uid).child('isAdmin').val() === true"
+        },
+        "approvedAmount": {
+          ".write": "root.child('users').child(auth.uid).child('isAdmin').val() === true"
+        },
+        "processedAt": {
+          ".write": "root.child('users').child(auth.uid).child('isAdmin').val() === true"
+        },
+        "processedBy": {
+          ".write": "root.child('users').child(auth.uid).child('isAdmin').val() === true"
+        }
+      }
+    },
+    "referralCodes": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "referralEarnings": {
+      "$uid": {
+        ".read": "$uid === auth.uid || root.child('users').child(auth.uid).child('isAdmin').val() === true",
+        ".write": "root.child('users').child(auth.uid).child('isAdmin').val() === true"
+      }
+    },
+    "adminUsers": {
+      ".read": "root.child('users').child(auth.uid).child('isAdmin').val() === true",
+      ".write": "root.child('users').child(auth.uid).child('isAdmin').val() === true"
+    },
+    "systemConfig": {
+      ".read": "auth != null",
+      ".write": "root.child('users').child(auth.uid).child('isAdmin').val() === true"
+    },
+    "history": {
+      ".read": "auth != null",
+      ".write": "auth != null",
+      ".indexOn": "userId"
+    },
+    "task_submissions": {
+      ".read": "auth != null",
+      ".write": "auth != null",
+      ".indexOn": "userId"
+    }
+  }
+}

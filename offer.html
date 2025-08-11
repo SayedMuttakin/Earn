@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EarnWalk - Special Offers</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+  <script src="firebase-config.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #ff2fbf, #8e2de2);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .offer-container {
+      width: 100%;
+      max-width: 500px;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+      overflow: hidden;
+      margin: 20px auto;
+    }
+    
+    .offer-header {
+      background: linear-gradient(135deg, #ff2fbf, #8e2de2);
+      color: white;
+      padding: 25px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .offer-header::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+      animation: shimmer 3s ease-in-out infinite;
+    }
+
+    @keyframes shimmer {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(180deg); }
+    }
+    
+    .offer-header h1 {
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .offer-header p {
+      font-size: 16px;
+      opacity: 0.9;
+      position: relative;
+      z-index: 1;
+    }
+    
+    .offer-content {
+      padding: 30px;
+    }
+
+    .levels-section {
+      margin-top: 0;
+    }
+
+    .levels-title {
+      text-align: center;
+      color: #2c3e50;
+      font-size: 22px;
+      font-weight: 600;
+      margin-bottom: 25px;
+      position: relative;
+    }
+
+    .levels-title::after {
+      content: '';
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 60px;
+      height: 3px;
+      background: linear-gradient(135deg, #ff2fbf, #8e2de2);
+      border-radius: 2px;
+    }
+    
+    .offer-level {
+      background: linear-gradient(135deg, #f8f9fa, #ffffff);
+      border-radius: 15px;
+      padding: 25px;
+      margin-bottom: 20px;
+      border: 1px solid #e9ecef;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    }
+
+    .offer-level::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 5px;
+      height: 100%;
+      background: linear-gradient(135deg, #ff2fbf, #8e2de2);
+    }
+
+    .offer-level:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+      border-color: #ff2fbf;
+    }
+    
+    .level-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+
+    .level-icon {
+      width: 50px;
+      height: 50px;
+      background: linear-gradient(135deg, #ff2fbf, #8e2de2);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 20px;
+      font-weight: bold;
+      margin-right: 15px;
+      box-shadow: 0 4px 8px rgba(255, 47, 191, 0.3);
+    }
+
+    .level-info h3 {
+      color: #2c3e50;
+      font-size: 20px;
+      font-weight: 600;
+      margin: 0 0 5px 0;
+    }
+
+    .level-target {
+      color: #6c757d;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    
+    .level-description {
+      color: #495057;
+      line-height: 1.6;
+      font-size: 15px;
+    }
+
+    .level-rewards {
+      margin-top: 15px;
+      padding: 15px;
+      background: rgba(40, 167, 69, 0.05);
+      border-radius: 10px;
+      border: 1px solid rgba(40, 167, 69, 0.2);
+    }
+
+    .level-rewards h4 {
+      color: #28a745;
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+    }
+
+    .level-rewards h4::before {
+      content: '🎁';
+      margin-right: 8px;
+    }
+
+    .rewards-list {
+      list-style: none;
+      margin: 0;
+    }
+
+    .rewards-list li {
+      color: #495057;
+      margin-bottom: 5px;
+      padding-left: 20px;
+      position: relative;
+    }
+
+    .rewards-list li::before {
+      content: '•';
+      color: #28a745;
+      font-weight: bold;
+      position: absolute;
+      left: 0;
+    }
+    
+    .back-btn {
+      background: linear-gradient(135deg, #ff2fbf, #8e2de2);
+      color: white;
+      border: none;
+      padding: 15px 30px;
+      border-radius: 25px;
+      cursor: pointer;
+      margin: 30px auto 0;
+      display: block;
+      font-weight: 600;
+      font-size: 16px;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      text-align: center;
+      width: fit-content;
+      box-shadow: 0 4px 15px rgba(255, 47, 191, 0.3);
+    }
+    
+    .back-btn:hover {
+      background: linear-gradient(135deg, #ff2fbf, #8e2de2);
+      opacity: 0.9;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(255, 47, 191, 0.4);
+    }
+
+    .back-btn:active {
+      transform: translateY(0);
+    }
+
+    .back-btn i {
+      margin-right: 8px;
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 768px) {
+      .offer-container {
+        margin: 10px;
+        border-radius: 15px;
+      }
+
+      .offer-content {
+        padding: 20px;
+      }
+
+      .offer-header h1 {
+        font-size: 24px;
+      }
+
+      .offer-level {
+        padding: 20px;
+      }
+
+      .level-header {
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .level-icon {
+        margin-right: 0;
+        margin-bottom: 10px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 10px;
+      }
+
+      .offer-header {
+        padding: 20px;
+      }
+
+      .offer-header h1 {
+        font-size: 22px;
+      }
+
+      .levels-title {
+        font-size: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="offer-container">
+    <div class="offer-header">
+      <h1>🎁 Special Offers & Rewards</h1>
+      <p>Unlock amazing rewards by referring friends!</p>
+    </div>
+    
+    <div class="offer-content">
+      <div class="levels-section">
+        <h2 class="levels-title">🏆 Referral Reward Levels</h2>
+        
+        <div class="offer-level">
+          <div class="level-header">
+            <div class="level-icon">2</div>
+            <div class="level-info">
+              <h3>Level 2 Achievement</h3>
+              <div class="level-target">Target: 200 Referrals</div>
+            </div>
+          </div>
+          <div class="level-description">
+            আপনি যদি ২০০ টি রেফার করত�� পারেন তাহলে আপনাকে আমাদের সাইট থেকে একটি গিফট করা হবে।
+          </div>
+          <div class="level-rewards">
+            <h4>Rewards</h4>
+            <ul class="rewards-list">
+              <li>Exclusive Gift from EarnWalk</li>
+              <li>Custom Achievement Crest</li>
+              <li>Special Recognition Badge</li>
+            </ul>
+          </div>
+        </div>
+        
+        <div class="offer-level">
+          <div class="level-header">
+            <div class="level-icon">3</div>
+            <div class="level-info">
+              <h3>Level 3 Achievement</h3>
+              <div class="level-target">Target: 300 Referrals</div>
+            </div>
+          </div>
+          <div class="level-description">
+            আপনি যদি আমাদের এখানে ৩০০টি রেফার করতে পারেন তাহলে পাবেন একটি আকর্ষণীয় গিফট।
+          </div>
+          <div class="level-rewards">
+            <h4>Rewards</h4>
+            <ul class="rewards-list">
+              <li>Attractive Gift Package</li>
+              <li>Premium T-Shirt</li>
+              <li>Level 3 Achievement Crest</li>
+              <li>VIP Member Status</li>
+            </ul>
+          </div>
+        </div>
+        
+        <div class="offer-level">
+          <div class="level-header">
+            <div class="level-icon">4</div>
+            <div class="level-info">
+              <h3>Level 4 Achievement</h3>
+              <div class="level-target">Target: 500 Referrals</div>
+            </div>
+          </div>
+          <div class="level-description">
+            আপনি যদি আমাদের এখানে ৫০০টি রেফার করতে পারেন তাহলে আমাদের পক্ষ থেকে একটি আকর্ষণীয় গিফট পাবেন।
+          </div>
+          <div class="level-rewards">
+            <h4>Rewards</h4>
+            <ul class="rewards-list">
+              <li>Premium Gift Package</li>
+              <li>Gold Achievement Crest</li>
+              <li>Exclusive Merchandise</li>
+              <li>Priority Support Access</li>
+            </ul>
+          </div>
+        </div>
+        
+        <div class="offer-level">
+          <div class="level-header">
+            <div class="level-icon">5</div>
+            <div class="level-info">
+              <h3>Level 5 Master Achievement</h3>
+              <div class="level-target">Target: 1000 Referrals</div>
+            </div>
+          </div>
+          <div class="level-description">
+            আপনি যদি আমাদের এখানে ১০০০ টি রেফার করতে পারেন তাহলে আমাদের পক্ষ থেকে একটি আকর্ষণীয় গিফট পেয়ে যাবেন।
+          </div>
+          <div class="level-rewards">
+            <h4>Rewards</h4>
+            <ul class="rewards-list">
+              <li>Master Achievement Gift</li>
+              <li>Diamond Level Crest</li>
+              <li>Lifetime VIP Status</li>
+              <li>Special Recognition Certificate</li>
+              <li>Exclusive Community Access</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      
+      <a href="dashboard.html" class="back-btn">
+        <i class="fas fa-arrow-left"></i>
+        Back to Dashboard
+      </a>
+    </div>
+  </div>
+  
+</body>
+</html>

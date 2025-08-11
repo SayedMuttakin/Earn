@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EarnWalk - Admin Login</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+  <script src="firebase-config.js"></script>
+</head>
+<body>
+  <div class="container" id="adminLoginContainer">
+    <div class="form-container">
+      <h2 class="title">Admin Login</h2>
+      <div id="adminLoginError" class="error-message"></div>
+      <div class="input-group">
+        <label for="adminEmail">Email</label>
+        <input type="email" id="adminEmail" placeholder="Enter your email">
+      </div>
+      <div class="input-group">
+        <label for="adminPassword">Password</label>
+        <input type="password" id="adminPassword" placeholder="Enter your password">
+      </div>
+      <button class="btn" id="adminLoginBtn">Login</button>
+      <div class="toggle-form">
+        <a href="login.html">User Login</a>
+      </div>
+    </div>
+  </div>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const auth = firebase.auth();
+      const db = firebase.firestore();
+      const adminLoginBtn = document.getElementById('adminLoginBtn');
+      const adminEmail = document.getElementById('adminEmail');
+      const adminPassword = document.getElementById('adminPassword');
+      const adminLoginError = document.getElementById('adminLoginError');
+      
+      // Redirect if already logged in
+      auth.onAuthStateChanged(user => {
+        if (user) {
+          // A user is logged in, let admin.html decide if they are an admin
+          window.location.href = 'admin.html';
+        }
+      });
+
+      if (adminLoginBtn) {
+        adminLoginBtn.addEventListener('click', () => {
+          const email = adminEmail.value;
+          const pass = adminPassword.value;
+
+          if (!email || !pass) {
+            adminLoginError.textContent = 'Please fill in all fields';
+            return;
+          }
+          
+          adminLoginError.textContent = ''; // Clear previous errors
+
+          auth.setPersistence(firebase.auth.Auth.Persistence.SESSION)
+            .then(() => {
+              return auth.signInWithEmailAndPassword(email, pass);
+            })
+            .then((userCredential) => {
+              // On successful login, the onAuthStateChanged listener will handle the redirect.
+              // We still set localStorage here as a fallback for the admin page.
+              localStorage.setItem('adminLoggedIn', 'true');
+              localStorage.setItem('adminEmail', email);
+            })
+            .catch((error) => {
+              adminLoginError.textContent = error.message;
+            });
+        });
+      }
+    });
+  </script>
+</body>
+</html>

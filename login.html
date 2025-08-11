@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EarnWalk - Login</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+  <script src="firebase-config.js"></script>
+</head>
+<body>
+  <div class="container" id="loginContainer">
+    <div class="form-container">
+      <h2 class="title">Login</h2>
+      <div id="loginError" class="error-message"></div>
+      <div class="input-group">
+        <label for="loginEmail">Email</label>
+        <input type="email" id="loginEmail" placeholder="Enter your email">
+      </div>
+      <div class="input-group">
+        <label for="loginPassword">Password</label>
+        <input type="password" id="loginPassword" placeholder="Enter your password">
+      </div>
+      <button class="btn" id="loginBtn">Login</button>
+      <div class="toggle-form">
+        Don't have an account? <a href="register.html">Register</a>
+      </div>
+    </div>
+  </div>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const loginBtn = document.getElementById('loginBtn');
+      const loginEmail = document.getElementById('loginEmail');
+      const loginPassword = document.getElementById('loginPassword');
+      const loginError = document.getElementById('loginError');
+
+      loginBtn.addEventListener('click', () => {
+        const email = loginEmail.value;
+        const password = loginPassword.value;
+
+        if (!email || !password) {
+          loginError.textContent = 'Please enter both email and password.';
+          return;
+        }
+
+        loginBtn.disabled = true;
+        loginBtn.textContent = 'Logging in...';
+
+        firebase.database().goOnline(); // Force connection to get fresh data
+
+        firebase.auth().signInWithEmailAndPassword(email, password)
+          .then((userCredential) => {
+            const user = userCredential.user;
+            const userRef = firebase.database().ref('users/' + user.uid);
+            
+            userRef.once('value').then((snapshot) => {
+              firebase.database().goOffline(); // Disconnect after operation
+              const userData = snapshot.val();
+              if (userData) {
+                if (userData.status === 'active') {
+                  window.location.href = 'dashboard.html';
+                } else if (userData.status === 'pending') {
+                  window.location.href = 'pending.html';
+                } else if (userData.status === 'blocked') {
+                  window.location.href = 'blocked.html';
+                } else if (userData.status === 'rejected') {
+                  loginError.textContent = 'Your account has been rejected. Please contact support.';
+                  firebase.auth().signOut();
+                  loginBtn.disabled = false;
+                  loginBtn.textContent = 'Login';
+                } else {
+                  loginError.textContent = 'Your account is not active. Please contact support.';
+                  firebase.auth().signOut();
+                  loginBtn.disabled = false;
+                  loginBtn.textContent = 'Login';
+                }
+              } else {
+                loginError.textContent = 'User data not found.';
+                firebase.auth().signOut();
+                loginBtn.disabled = false;
+                loginBtn.textContent = 'Login';
+              }
+            }).catch(dbError => {
+              firebase.database().goOffline(); // Disconnect on error
+              loginError.textContent = 'Error fetching user data: ' + dbError.message;
+              firebase.auth().signOut();
+              loginBtn.disabled = false;
+              loginBtn.textContent = 'Login';
+            });
+          })
+          .catch((error) => {
+            firebase.database().goOffline(); // Disconnect on error
+            loginError.textContent = 'Login failed: ' + error.message;
+            loginBtn.disabled = false;
+            loginBtn.textContent = 'Login';
+          });
+      });
+    });
+  </script>
+</body>
+</html>

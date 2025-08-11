@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EarnWalk - Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="welcome-text-fix.css">
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+  <script src="firebase-config.js"></script>
+  <style>
+    .card .icon-container {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 0 auto 10px;
+      transition: transform 0.3s ease;
+    }
+    .card:hover .icon-container {
+      transform: scale(1.1);
+    }
+    .card .icon-container img {
+      width: 30px;
+      height: 30px;
+      filter: brightness(0) invert(1); /* This will make the black icon white */
+    }
+    .card p {
+      font-size: 14px;
+    }
+
+    .profile-icon { background-color: #ff6347; } /* Tomato */
+    .work-icon { background-color: #4682b4; } /* SteelBlue */
+    .help-icon { background-color: #32cd32; } /* LimeGreen */
+    .withdraw-icon { background-color: #FF1493; } /* DeepPink */
+    .screenshot-icon { background-color: #6a5acd; } /* SlateBlue */
+    .offer-icon { background-color: #ffa500; } /* Orange */
+    .referral-icon { background-color: #20b2aa; } /* LightSeaGreen */
+    .history-icon { background-color: #9370db; } /* MediumPurple */
+    .balance-icon { background-color: #00ced1; } /* DarkTurquoise */
+    .leaderboard-icon { background-color: #ffd700; } /* Gold */
+    .notice-icon { background-color: #f08080; } /* LightCoral */
+    .userDetails-icon { background-color: #778899; } /* LightSlateGray */
+    .deposit-icon { background-color: #28a745; } /* Green */
+  </style>
+</head>
+<body class="has-navbar">
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <img src="images/images/logo.png" alt="Logo" class="navbar-logo">
+      <span class="navbar-title">Op.io</span>
+    </div>
+    <div class="navbar-menu">
+      <button class="menu-toggle" id="menuToggle">
+        <span class="hamburger"></span>
+        <span class="hamburger"></span>
+        <span class="hamburger"></span>
+      </button>
+      <div class="dropdown-menu" id="dropdownMenu">
+        <a href="profile.html" class="dropdown-item">
+          <img src="https://img.icons8.com/ios/20/checked-user-male.png" alt="Profile">
+          Profile Level
+        </a>
+        <a href="work_menu.html" class="dropdown-item">
+          <img src="https://img.icons8.com/ios/20/briefcase.png" alt="Work">
+          My Work
+        </a>
+        <a href="balance.html" class="dropdown-item">
+          <img src="https://img.icons8.com/ios/20/money-bag.png" alt="Balance">
+          Balance
+        </a>
+        <a href="withdraw.html" class="dropdown-item">
+          <img src="https://img.icons8.com/ios/20/money.png" alt="Withdraw">
+          Withdraw
+        </a>
+        <a href="deposit.html" class="dropdown-item">
+          <img src="https://img.icons8.com/ios/20/money-bag.png" alt="Deposit">
+          Deposit
+        </a>
+        <a href="screenshot.html" class="dropdown-item">
+          <img src="https://img.icons8.com/ios/20/image.png" alt="Screenshot">
+          Screenshot
+        </a>
+        <a href="history.html" class="dropdown-item">
+          <img src="https://img.icons8.com/ios/20/time-machine.png" alt="History">
+          History
+        </a>
+        <a href="leaderboard.html" class="dropdown-item">
+          <img src="https://img.icons8.com/ios/20/trophy.png" alt="Leaderboard">
+          Leaderboard
+        </a>
+        <a href="notice.html" class="dropdown-item">
+          <img src="https://img.icons8.com/ios/20/megaphone.png" alt="Notice">
+          Notice Board
+        </a>
+        <a href="user-details.html" class="dropdown-item">
+          <img src="https://img.icons8.com/ios/20/user-male-circle.png" alt="User Details">
+          User Details
+        </a>
+        <a href="offer.html" class="dropdown-item">
+          <img src="https://img.icons8.com/ios/20/email-open.png" alt="Offer">
+          Offers
+        </a>
+        <a href="help.html" class="dropdown-item">
+          <img src="https://img.icons8.com/ios/20/help.png" alt="Help">
+          Help Center
+        </a>
+        <div class="dropdown-divider"></div>
+        <a href="login.html" class="dropdown-item logout">
+          <img src="https://img.icons8.com/ios/20/exit.png" alt="Logout">
+          Logout
+        </a>
+      </div>
+    </div>
+  </nav>
+  
+  <!-- Animated Welcome Text -->
+  <div class="welcome-text-container">
+    <div class="welcome-text">⭐ <strong>Op.io-এ আপনাকে স্বাগতম!</strong></div>
+  </div>
+
+  <div class="dashboard-container" id="dashboardContainer">
+    <div class="header">
+      <div class="username" id="dashboardUsername">Welcome, User</div>
+      <div id="notificationDisplay" class="notification-display"></div>
+    </div>
+    <div class="grid">
+      <a href="profile.html" class="card" id="profileCard">
+        <div class="icon-container profile-icon">
+          <img src="https://img.icons8.com/ios/50/checked-user-male.png" alt="Profile">
+        </div>
+        <p>Profile Level</p>
+      </a>
+
+      <a href="work_menu.html" class="card" id="workCard">
+        <div class="icon-container work-icon">
+          <img src="https://img.icons8.com/ios/50/briefcase.png" alt="Work">
+        </div>
+        <p>My Work</p>
+      </a>
+
+      <a href="help.html" class="card" id="helpCard">
+        <div class="icon-container help-icon">
+          <img src="https://img.icons8.com/ios/50/help.png" alt="Help">
+        </div>
+        <p>Help Line</p>
+      </a>
+
+      <a href="withdraw.html" class="card" id="withdrawCard">
+        <div class="icon-container withdraw-icon">
+          <img src="https://img.icons8.com/ios/50/money.png" alt="Withdraw">
+        </div>
+        <p>Withdraw</p>
+      </a>
+
+      <a href="deposit.html" class="card" id="depositCard">
+        <div class="icon-container deposit-icon">
+          <img src="https://img.icons8.com/ios/50/money-bag.png" alt="Deposit">
+        </div>
+        <p>Deposit</p>
+      </a>
+
+      <a href="screenshot.html" class="card" id="screenshotCard">
+        <div class="icon-container screenshot-icon">
+          <img src="https://img.icons8.com/ios/50/image.png" alt="Screenshot">
+        </div>
+        <p>Screenshot</p>
+      </a>
+
+      <a href="offer.html" class="card" id="offerCard">
+        <div class="icon-container offer-icon">
+          <img src="https://img.icons8.com/ios/50/email-open.png" alt="Offer">
+        </div>
+        <p>Offer</p>
+      </a>
+
+      <a href="referral.html" class="card" id="referralCard">
+        <div class="icon-container referral-icon">
+          <img src="https://img.icons8.com/ios/50/share.png" alt="Referral">
+        </div>
+        <p>Referral</p>
+      </a>
+
+      <a href="history.html" class="card" id="historyCard">
+        <div class="icon-container history-icon">
+          <img src="https://img.icons8.com/ios/50/time-machine.png" alt="History">
+        </div>
+        <p>History</p>
+      </a>
+
+      <a href="balance.html" class="card" id="balanceCard">
+        <div class="icon-container balance-icon">
+          <img src="https://img.icons8.com/ios/50/money-bag.png" alt="Balance">
+        </div>
+        <p>Balance</p>
+      </a>
+
+      <a href="leaderboard.html" class="card" id="leaderboardCard">
+        <div class="icon-container leaderboard-icon">
+          <img src="https://img.icons8.com/ios/50/trophy.png" alt="Leaderboard">
+        </div>
+        <p>Leaderboard</p>
+      </a>
+
+      <a href="notice.html" class="card" id="noticeCard">
+        <div class="icon-container notice-icon">
+          <img src="https://img.icons8.com/ios/50/megaphone.png" alt="Notice">
+        </div>
+        <p>Notice Board</p>
+      </a>
+
+      <a href="user-details.html" class="card" id="userDetailsCard">
+        <div class="icon-container userDetails-icon">
+          <img src="https://img.icons8.com/ios/50/user-male-circle.png" alt="User Details">
+        </div>
+        <p>User Details</p>
+      </a>
+    </div>
+    
+    <!-- Social Media Section -->
+    <div class="social-media-section">
+      <h4 style="text-align: center; margin-bottom: 15px; color: #8e2de2;">Follow Us</h4>
+      <div class="social-icons">
+        <a href="https://facebook.com" target="_blank" class="social-icon facebook">
+          <img src="https://img.icons8.com/ios-filled/30/facebook-new.png" alt="Facebook">
+          <span>Facebook</span>
+        </a>
+        <a href="https://youtube.com" target="_blank" class="social-icon youtube">
+          <img src="https://img.icons8.com/ios-filled/30/youtube-play.png" alt="YouTube">
+          <span>YouTube</span>
+        </a>
+        <a href="https://telegram.org" target="_blank" class="social-icon telegram">
+          <img src="https://img.icons8.com/ios-filled/30/telegram-app.png" alt="Telegram">
+          <span>Telegram</span>
+        </a>
+      </div>
+    </div>
+    
+    <a href="login.html" class="logout-btn">Logout</a>
+  </div>
+  
+  <script src="navbar-fix.js" defer></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Set persistence to local to maintain session across page loads
+      firebase.auth().setPersistence(firebase.auth.Auth.Persistence.SESSION)
+        .then(() => {
+          // This listener checks for the user's sign-in state
+          firebase.auth().onAuthStateChanged(user => {
+            if (user) {
+              // User is signed in.
+              const usernameDisplay = document.getElementById('dashboardUsername');
+              // Use .on() for real-time updates
+              firebase.database().ref('users/' + user.uid).on('value', snapshot => {
+                if (snapshot.exists()) {
+                  const userData = snapshot.val();
+                  usernameDisplay.textContent = `Welcome, ${userData.name}`;
+                }
+              });
+            } else {
+              // No user is signed in. Redirect to login page.
+              window.location.href = 'login.html';
+            }
+          });
+        })
+        .catch((error) => {
+          console.error("Error setting persistence: ", error);
+        });
+
+      // Setup logout buttons
+      const logoutButtons = document.querySelectorAll('.logout, .logout-btn');
+      logoutButtons.forEach(button => {
+        button.addEventListener('click', (event) => {
+          event.preventDefault();
+          firebase.auth().signOut().then(() => {
+            window.location.href = 'login.html';
+          }).catch((error) => {
+            console.error('Sign out error', error);
+          });
+        });
+      });
+    });
+  </script>
+</body>
+</html>

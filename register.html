@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EarnWalk - Registration</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+  <script src="firebase-config.js"></script>
+</head>
+<body>
+  <div class="container" id="registerContainer">
+    <div class="form-container">
+      <h2 class="title">Registration</h2>
+      <div style="text-align: center; margin-bottom: 20px; display: flex; flex-direction: column; gap: 10px;">
+        <a href="registration-help.html" style="color: #ffffff; text-decoration: none; font-weight: 500; background: linear-gradient(to right, #ff2fbf, #8e2de2); padding: 10px; border-radius: 8px; transition: all 0.3s ease;">কিভাবে রেজিস্ট্রেশন করবেন?</a>
+        <a href="#" style="color: #ffffff; text-decoration: none; font-weight: 500; background: linear-gradient(to right, #ff2fbf, #8e2de2); padding: 10px; border-radius: 8px; transition: all 0.3s ease;">রেজিস্ট্রেশন করতে কি কি প্রয়োজন?</a>
+      </div>
+      <div id="registerError" class="error-message"></div>
+      <div id="registerSuccess" class="success-message"></div>
+      
+      <div class="input-group">
+        <label for="username">Username (ব্যবহারকারীর নাম)</label>
+        <input type="text" id="username" placeholder="Enter username">
+      </div>
+      
+      <div class="input-group">
+        <label for="name">Name (নাম)</label>
+        <input type="text" id="name" placeholder="Enter your full name">
+      </div>
+      
+      <div class="input-group">
+        <label for="gender">Choose Your Gender (আপনার লিঙ্গ নির্বাচন করুন)</label>
+        <select id="gender">
+          <option value="">Select Gender</option>
+          <option value="Male">Male</option>
+          <option value="Female">Female</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      
+      <div class="input-group">
+        <label for="education">Choose Your Education (আপনার শিক্ষা নির্বাচন করুন)</label>
+        <select id="education">
+          <option value="">Select Education</option>
+          <option value="JSC">JSC</option>
+          <option value="SSC">SSC</option>
+          <option value="HSC">HSC</option>
+          <option value="BSc">BSc</option>
+          <option value="MSc">MSc</option>
+          <option value="NONE">NONE</option>
+        </select>
+      </div>
+      
+      <div class="input-group">
+        <label for="email">Email (ইমেল)</label>
+        <input type="email" id="email" placeholder="Enter your email">
+      </div>
+      
+      <div class="input-group">
+        <label for="password">Password (পাসওয়ার্ড)</label>
+        <input type="password" id="password" placeholder="Create a password">
+      </div>
+      
+      <div class="input-group">
+        <label for="whatsapp">WhatsApp Number (হোয়াটসঅ্যাপ নম্বর)</label>
+        <input type="text" id="whatsapp" placeholder="Enter WhatsApp number">
+      </div>
+      
+      <div class="input-group">
+        <label for="referral">Referral Code (Optional) (রেফারেল কোড (ঐচ্ছিক))</label>
+        <input type="text" id="referral" placeholder="Enter referral code if any">
+      </div>
+      
+      <div class="input-group">
+        <label for="paymentMethod">Choose Your payment method (আপনার পেমেন্ট পদ্ধতি নির্বাচন করুন)</label>
+        <select id="paymentMethod">
+          <option value="">Select Payment Method</option>
+          <option value="Bkash">Bkash</option>
+          <option value="Nagad">Nagad</option>
+          <option value="Rocket">Rocket</option>
+          <option value="Upay">Upay</option>
+          <option value="Others">Others</option>
+        </select>
+      </div>
+      
+      <div class="input-group">
+        <label for="paymentNumber">Payment Number (11 digits) (পেমেন্ট নম্বর (১১ সংখ্যা))</label>
+        <input type="text" id="paymentNumber" placeholder="Enter payment number">
+      </div>
+      
+      <div class="input-group">
+        <label for="transactionId">Transaction ID (TrixId) (লেনদেন আইডি (ট্রিক্সআইডি))</label>
+        <input type="text" id="transactionId" placeholder="Enter transaction ID">
+      </div>
+      
+      <div class="input-group">
+        <label for="datetime">Date and Time (তারিখ এবং সময়)</label>
+        <input type="datetime-local" id="datetime">
+      </div>
+      
+      <div class="input-group" style="display: flex; align-items: center;">
+        <input type="checkbox" id="agreeTerms" style="width: auto; margin-right: 10px;">
+        <label for="agreeTerms" style="margin-bottom: 0;">I agree to the terms and conditions (আমি শর্তাবলীতে সম্মত)</label>
+      </div>
+      
+      <button class="btn" id="registerBtn">Register</button>
+      <div class="toggle-form">
+        Already have an account? <a href="login.html">Login</a>
+      </div>
+    </div>
+  </div>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const registerBtn = document.getElementById('registerBtn');
+      const registerError = document.getElementById('registerError');
+      const registerSuccess = document.getElementById('registerSuccess');
+
+      // Handle referral code from URL
+      const urlParams = new URLSearchParams(window.location.search);
+      const refCode = urlParams.get('ref');
+      if (refCode) {
+        document.getElementById('referral').value = refCode;
+      }
+
+      registerBtn.addEventListener('click', () => {
+        const username = document.getElementById('username').value;
+        const name = document.getElementById('name').value;
+        const gender = document.getElementById('gender').value;
+        const education = document.getElementById('education').value;
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+        const whatsapp = document.getElementById('whatsapp').value;
+        const referral = document.getElementById('referral').value;
+        const paymentMethod = document.getElementById('paymentMethod').value;
+        const paymentNumber = document.getElementById('paymentNumber').value;
+        const transactionId = document.getElementById('transactionId').value;
+        const datetime = document.getElementById('datetime').value;
+        const agreeTerms = document.getElementById('agreeTerms').checked;
+
+        if (!agreeTerms) {
+          registerError.textContent = 'You must agree to the terms and conditions.';
+          return;
+        }
+
+        if (!username || !name || !gender || !education || !email || !password || !whatsapp || !paymentMethod || !paymentNumber || !transactionId || !datetime) {
+          registerError.textContent = 'Please fill all the fields.';
+          return;
+        }
+
+        registerBtn.disabled = true;
+        registerBtn.textContent = 'Registering...';
+
+        firebase.auth().createUserWithEmailAndPassword(email, password)
+          .then((userCredential) => {
+            // Signed in
+            var user = userCredential.user;
+            const userId = user.uid;
+
+            const userData = {
+              username,
+              name,
+              gender,
+              education,
+              email,
+              whatsapp,
+              referral,
+              paymentMethod,
+              paymentNumber,
+              transactionId,
+              datetime,
+              status: 'pending',
+              createdAt: firebase.database.ServerValue.TIMESTAMP
+            };
+
+            firebase.database().ref('users/' + userId).set(userData)
+              .then(() => {
+                registerSuccess.textContent = 'Registration successful! Please wait for admin approval.';
+                firebase.auth().signOut(); // Sign out to prevent immediate redirect
+                setTimeout(() => {
+                  window.location.href = 'pending.html';
+                }, 2000);
+              })
+              .catch((error) => {
+                registerError.textContent = error.message;
+                registerBtn.disabled = false;
+                registerBtn.textContent = 'Register';
+              });
+          })
+          .catch((error) => {
+            registerError.textContent = error.message;
+            registerBtn.disabled = false;
+            registerBtn.textContent = 'Register';
+          });
+      });
+    });
+  </script>
+</body>
+</html>
